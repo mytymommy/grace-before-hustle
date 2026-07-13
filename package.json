@@ -1,6 +1,6 @@
 {
   "name": "grace-before-hustle",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -8,8 +8,8 @@
     "start": "next start"
   },
   "dependencies": {
-    "next": "15.4.1",
-    "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "next": "15.4.8",
+    "react": "19.1.2",
+    "react-dom": "19.1.2"
   }
 }
