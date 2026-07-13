@@ -1,33 +1,21 @@
-# Grace Before Hustle v2.0
+# Grace Before Hustle Version 3 Foundation
 
-This update rebuilds the project as two connected experiences:
+Routes included:
 
 - `/` — public marketing website
-- `/dashboard` — interactive member Life OS
+- `/dashboard` — HUD, Grace Score, Daily Anchors, Future Self, Reflection
+- `/dashboard/routine`
+- `/dashboard/faith`
+- `/dashboard/wellness`
+- `/dashboard/content`
+- `/dashboard/legacy`
 
-## Install this update
+Current saved data uses browser localStorage. Cloud accounts and sync are intentionally not claimed or included yet.
 
-Copy these into the cloned GitHub repository and replace the existing versions:
+## Publish
 
-- `app`
-- `docs`
-- `package.json`
-- `next.config.mjs`
+Replace the matching files in your cloned GitHub repository, then:
 
-Then use GitHub Desktop:
-
-1. Summary: `Build Grace Before Hustle dashboard v2`
-2. Commit to main
-3. Push origin
-4. Vercel redeploys automatically
-
-## Current dashboard tabs
-
-- HUD
-- Routine
-- Wellness
-- Content
-- Faith
-- Legacy
-
-The app stores current data in the browser until accounts and cloud sync are added.
+1. Commit: `Build Version 3 foundation`
+2. Push origin
+3. Vercel automatically deploys the connected production branch
