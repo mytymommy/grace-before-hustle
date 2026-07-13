@@ -1,101 +1,121 @@
 "use client";
-
 import { useEffect, useMemo, useState } from "react";
-import { loadJSON, saveJSON } from "../lib/storage";
+import BrandHeader from "../components/BrandHeader";
+import AppNav from "../components/AppNav";
+import { defaultTemplate } from "../lib/defaults";
+import { localDateKey, localDateLabel } from "../lib/date";
+import { readJSON, writeJSON } from "../lib/storage";
 
-const starterAnchors = [
-  ["✝", "Faith Time", 25],
-  ["💧", "Hydration", 5],
-  ["🍗", "Protein Goal", 10],
-  ["💪", "Movement", 20],
-  ["🌅", "Morning Tidy Reset", 10],
-  ["🌙", "Evening Tidy Reset", 10],
-  ["⭐", "One Purpose Task", 15],
-  ["🕊", "Protected Peace", 15],
-].map(([icon, label, xp], index) => ({ id: index + 1, icon, label, xp, done: false }));
+function createDay(template, dateKey) {
+  return {
+    dateKey,
+    focus: "",
+    scripture: "Commit your work to the Lord, and your plans will be established. — Proverbs 16:3",
+    sections: template.sections.map((section) => ({
+      id: section.id,
+      title: section.title,
+      tasks: section.tasks.map((text, index) => ({
+        id: `${section.id}-${index}-${Date.now()}`,
+        text,
+        done: false,
+      })),
+    })),
+  };
+}
+function archivePrevious(previous, rollover) {
+  if (!previous) return;
+  const history = readJSON("gbh-history", []);
+  writeJSON("gbh-history", [previous, ...history].slice(0, 180));
+  if (rollover === "later") {
+    const unfinished = previous.sections.flatMap((section) =>
+      section.tasks.filter((task) => !task.done).map((task) => ({
+        ...task, sectionTitle: section.title
+      }))
+    );
+    if (unfinished.length) {
+      writeJSON("gbh-later", [...unfinished, ...readJSON("gbh-later", [])]);
+    }
+  }
+}
 
-const futureSelf = [
-  "Calm, feminine, and boldly led by Christ",
-  "Emotionally disciplined and grounded in peace",
-  "Financially free with stable income streams",
-  "Physically strong with healthy energy",
-  "Spiritually mature and bold for Christ",
-  "A present wife and joyful mother",
-  "Purpose-led work that glorifies God",
-  "A lifestyle that inspires women toward Christ",
-];
-
-export default function DashboardHome() {
-  const [anchors, setAnchors] = useState(starterAnchors);
-  const [futureOpen, setFutureOpen] = useState(true);
-  const [notes, setNotes] = useState({ wins: "", challenges: "", adjustments: "" });
-
+export default function DashboardPage() {
+  const [day, setDay] = useState(null);
+  const [later, setLater] = useState([]);
   useEffect(() => {
-    setAnchors(loadJSON("gbh-v3-anchors", starterAnchors));
-    setNotes(loadJSON("gbh-v3-notes", notes));
+    const template = readJSON("gbh-template", defaultTemplate);
+    const settings = readJSON("gbh-settings", { rollover: "later" });
+    const today = localDateKey();
+    const saved = readJSON("gbh-current-day", null);
+    if (!saved || saved.dateKey !== today) {
+      archivePrevious(saved, settings.rollover);
+      const fresh = createDay(template, today);
+      setDay(fresh);
+      writeJSON("gbh-current-day", fresh);
+    } else {
+      setDay(saved);
+    }
+    setLater(readJSON("gbh-later", []));
   }, []);
+  useEffect(() => { if (day) writeJSON("gbh-current-day", day); }, [day]);
 
-  useEffect(() => saveJSON("gbh-v3-anchors", anchors), [anchors]);
-  useEffect(() => saveJSON("gbh-v3-notes", notes), [notes]);
+  const all = useMemo(() => day?.sections.flatMap((s) => s.tasks) || [], [day]);
+  const done = all.filter((t) => t.done).length;
+  const progress = all.length ? Math.round(done / all.length * 100) : 0;
 
-  const totalXP = anchors.reduce((sum, item) => sum + (item.done ? item.xp : 0), 0);
-  const maxXP = anchors.reduce((sum, item) => sum + item.xp, 0);
-  const score = Math.round((totalXP / maxXP) * 100);
-  const completed = anchors.filter((item) => item.done).length;
+  if (!day) return <div className="loading">Loading your Grace List…</div>;
+
+  const toggle = (sid, tid) => setDay({
+    ...day,
+    sections: day.sections.map((s) => s.id === sid ? {
+      ...s, tasks: s.tasks.map((t) => t.id === tid ? {...t, done: !t.done} : t)
+    } : s)
+  });
+
+  const addTask = (sid) => {
+    const text = prompt("Add a task");
+    if (!text?.trim()) return;
+    setDay({
+      ...day,
+      sections: day.sections.map((s) => s.id === sid ? {
+        ...s, tasks: [...s.tasks, {id:`${sid}-${Date.now()}`, text:text.trim(), done:false}]
+      } : s)
+    });
+  };
 
   return (
-    <>
-      <section className="scoreBlock">
-        <div className="scoreCircle" style={{ "--score": `${score * 3.6}deg` }}>
-          <div><strong>{score}%</strong><span>DAILY SCORE</span></div>
+    <main className="appPageShell">
+      <BrandHeader />
+      <div className="pageWrap">
+        <section className="dashboardIntro">
+          <div><p className="eyebrow">{localDateLabel()}</p><h1>Today’s Grace List</h1><p>By His grace, we get it all done. ♡</p></div>
+          <div className="progressRing" style={{"--progress": `${progress*3.6}deg`}}><div><strong>{progress}%</strong><span>{done}/{all.length}</span></div></div>
+        </section>
+        <section className="focusCard">
+          <label><span>Today’s focus</span><input value={day.focus} onChange={(e)=>setDay({...day,focus:e.target.value})} placeholder="What matters most today?" /></label>
+        </section>
+        <div className="sectionGrid">
+          {day.sections.map((section)=>(
+            <section className="taskSection" key={section.id}>
+              <div className="taskSectionHeader"><h2>{section.title}</h2><button onClick={()=>addTask(section.id)}>+ Add</button></div>
+              {section.tasks.map((task)=>(
+                <label className={`graceTask ${task.done?"done":""}`} key={task.id}>
+                  <input type="checkbox" checked={task.done} onChange={()=>toggle(section.id,task.id)} />
+                  <span className="heartCheck">{task.done?"♥":"♡"}</span><strong>{task.text}</strong>
+                </label>
+              ))}
+            </section>
+          ))}
         </div>
-        <p>{completed}/{anchors.length} anchors · {totalXP} XP</p>
-      </section>
-
-      <section className="identityBanner">
-        <p>D-RANK · THE FAITH-ANCHORED WOMAN</p>
-        <em>Structure Keeper protocols active. Household systems improving. Confidence growing.</em>
-      </section>
-
-      <section className="card">
-        <button className="cardHeading" onClick={() => setFutureOpen(!futureOpen)}>
-          <span>👁 FUTURE VERSION OF ME</span><b>{futureOpen ? "▲" : "▼"}</b>
-        </button>
-        {futureOpen && <ul className="futureList">{futureSelf.map(item => <li key={item}>{item}</li>)}</ul>}
-      </section>
-
-      <h2 className="sectionLabel">DAILY ANCHORS</h2>
-      <div className="anchorList">
-        {anchors.map((anchor) => (
-          <label className="anchor" key={anchor.id}>
-            <input
-              type="checkbox"
-              checked={anchor.done}
-              onChange={() => setAnchors(current =>
-                current.map(item => item.id === anchor.id ? {...item, done: !item.done} : item)
-              )}
-            />
-            <span>{anchor.icon}</span>
-            <strong>{anchor.label}</strong>
-            <small>+{anchor.xp}</small>
-          </label>
-        ))}
+        <section className="scriptureCard">
+          <span>Today’s Scripture</span>
+          <textarea value={day.scripture} onChange={(e)=>setDay({...day,scripture:e.target.value})}/>
+        </section>
+        {later.length>0&&<section className="laterCard">
+          <div className="taskSectionHeader"><h2>Later List</h2><button onClick={()=>{writeJSON("gbh-later",[]);setLater([])}}>Clear</button></div>
+          {later.slice(0,12).map((task,i)=><div className="laterRow" key={`${task.id}-${i}`}><span>♡</span><strong>{task.text}</strong><small>{task.sectionTitle}</small></div>)}
+        </section>}
       </div>
-
-      <h2 className="sectionLabel">GRACE REFLECTION</h2>
-      <div className="reflection">
-        {[
-          ["wins", "Wins", "What went well today?"],
-          ["challenges", "Challenges", "What felt difficult?"],
-          ["adjustments", "Adjustments", "What will you change tomorrow?"],
-        ].map(([key, label, placeholder]) => (
-          <label key={key}>
-            <span>{label}</span>
-            <textarea value={notes[key]} placeholder={placeholder}
-              onChange={e => setNotes({...notes, [key]: e.target.value})}/>
-          </label>
-        ))}
-      </div>
-    </>
+      <AppNav />
+    </main>
   );
 }

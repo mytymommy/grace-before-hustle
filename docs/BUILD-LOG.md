@@ -1,8 +1,9 @@
-# Version 3 Foundation Build Log
+# Version 4 Core Build Log
 
-- Modular Next.js App Router structure
-- Shared member-app shell and bottom navigation
-- Separate dashboard routes instead of one oversized page
-- Browser-persistent anchors, reflections, prayers, content logs, and income
-- Public marketing website remains separate from the member experience
-- Foundation prepared for a later database and authentication phase
+- Rebuilt brand around supplied logo and approved palette.
+- Separated recurring routine templates from daily completion records.
+- Added reliable local-date reset logic.
+- Added history archive and configurable Later List rollover.
+- Added content pillar and scheduled-content storage.
+- Added secure server-side Grace AI route for Vercel.
+- Added MNQ A+ setup checklist and trade journal foundation.
