@@ -1,35 +1,23 @@
 # Grace Before Hustle Build Log
 
-## Build 001 — Foundation
+## Version 2.0 — Public Website + Member Dashboard Foundation
 
-### Goal
-Create the technical foundation and first working version of the Grace Before Hustle website.
+### Built
+- Public luxury marketing homepage
+- Separate member dashboard at `/dashboard`
+- Grace Score and XP calculation
+- Daily Anchors with persistent checkboxes
+- Future Version of Me identity section
+- Daily reflection fields with browser saving
+- Routine schedule with expandable blocks
+- Wellness workout page
+- Content logging page
+- Faith prayer list
+- Legacy income tracker and dream assets
+- Persistent bottom navigation
+- Grace AI floating button placeholder
+- Responsive mobile and desktop design
 
-### Accounts and tools
-- GitHub: stores the website's source code and history.
-- Vercel Hobby: hosts and automatically deploys the Next.js website.
-- Next.js App Router: provides the website framework.
-
-### Steps completed
-1. Created a GitHub account.
-2. Created a public repository named `grace-before-hustle`.
-3. Added a README during repository creation.
-4. Created a Vercel account using GitHub.
-5. Selected the free Hobby plan.
-6. Installed the Vercel GitHub application.
-7. Granted Vercel access to the Grace Before Hustle repository.
-8. Prepared the first Next.js website project.
-
-### Repository naming lesson
-Use lowercase words separated by hyphens for clean repository names. The technical repository name is `grace-before-hustle`; the customer-facing brand remains “Grace Before Hustle.”
-
-### Version 1 features
-- Premium brand landing page
-- Interactive Daily Grace List
-- Auto-saving tasks in the browser
-- Six Life System pillars
-- Waitlist demonstration
-- Responsive mobile layout
-
-### Next step
-Upload the project files into GitHub, then deploy through the connected Vercel project.
+### Storage
+Version 2 uses localStorage so entered data persists on the same device.
+User accounts and cloud sync will be added in a later version.
