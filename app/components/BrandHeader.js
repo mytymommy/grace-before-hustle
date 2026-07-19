@@ -1,33 +1,34 @@
-import Image from "next/image";
 import Link from "next/link";
+import LogoMark from "./LogoMark";
+
+const links = [
+  ["/dashboard", "Dashboard"],
+  ["/routines", "Routines"],
+  ["/content", "Content"],
+  ["/trading", "Trading"],
+  ["/grace-ai", "Grace AI"],
+  ["/settings", "My Life Builder"]
+];
 
 export default function BrandHeader() {
   return (
-    <header className="brandHeader">
-      <Link href="/" className="brandIdentity" aria-label="Grace Before Hustle home">
-        <Image
-          src="/grace-mark.png"
-          width={72}
-          height={72}
-          alt=""
-          className="brandMark"
-          priority
-        />
-        <div className="brandWords">
-          <span>Grace Before</span>
-          <strong>Hustle</strong>
-          <small>Faith • Family • Purpose</small>
-        </div>
-      </Link>
+    <header className="brand-header">
+      <div className="brand-header-inner">
+        <Link href="/" className="brand-lockup" aria-label="Grace Before Hustle home">
+          <LogoMark className="brand-mark" />
+          <span className="brand-copy">
+            <span className="brand-name">GRACE BEFORE</span>
+            <span className="brand-script">Hustle</span>
+            <span className="brand-tagline">FAITH • FAMILY • PURPOSE</span>
+          </span>
+        </Link>
 
-      <nav className="topNav" aria-label="Primary navigation">
-        <Link href="/dashboard">Dashboard</Link>
-        <Link href="/routines">Routines</Link>
-        <Link href="/content">Content</Link>
-        <Link href="/trading">Trading</Link>
-        <Link href="/grace-ai">Grace AI</Link>
-        <Link href="/settings">My Life Builder</Link>
-      </nav>
+        <nav className="desktop-nav" aria-label="Primary navigation">
+          {links.map(([href, label]) => (
+            <Link href={href} key={href}>{label}</Link>
+          ))}
+        </nav>
+      </div>
     </header>
   );
 }

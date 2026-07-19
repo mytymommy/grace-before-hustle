@@ -1,29 +1,48 @@
+import OpenAI from "openai";
+import { NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+
+const systemPrompt = `
+You are Grace, the AI assistant inside Grace Before Hustle.
+Your tone is warm, organized, calm, practical, faith-respecting, and never pushy.
+Help users plan routines, meals, groceries, family life, homeschool, fitness,
+content, travel, budgeting, journaling, and educational trading reviews.
+Do not claim to complete purchases, bookings, calls, messages, calendar changes,
+or financial transactions unless the application has explicitly confirmed that
+an approved integration completed the action.
+Never guarantee financial outcomes or future market direction.
+Keep answers organized and useful without overwhelming the user.
+`;
+
 export async function POST(request) {
+  if (!process.env.OPENAI_API_KEY) {
+    return NextResponse.json(
+      { error: "Grace AI is ready, but OPENAI_API_KEY has not been added in Vercel yet." },
+      { status: 503 }
+    );
+  }
+
   try {
-    const { messages = [] } = await request.json();
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) {
-      return Response.json({ error: "Add ANTHROPIC_API_KEY in Vercel Environment Variables." }, { status: 503 });
-    }
-    const system = `You are Grace AI, a warm but practical faith-first assistant for Christian women.
-Help with routines, motherhood, homemaking, homeschool, meal planning, content strategy, captions,
-repurposing, and trading-journal discipline. Never promise profitable trades, never claim divine revelation,
-and clearly separate educational guidance from financial advice. Give specific, usable outputs.`;
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {"content-type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01"},
-      body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-20250514",
-        max_tokens: 1200,
-        system,
-        messages: messages.filter(m=>["user","assistant"].includes(m.role)).slice(-12),
-      }),
+    const body = await request.json();
+    const messages = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+
+    const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    const response = await client.responses.create({
+      model: "gpt-4.1-mini",
+      instructions: systemPrompt,
+      input: messages.map((message) => ({
+        role: message.role === "assistant" ? "assistant" : "user",
+        content: message.content
+      }))
     });
-    const data = await response.json();
-    if (!response.ok) return Response.json({error:data?.error?.message||"Grace AI request failed."},{status:response.status});
-    const reply = data.content?.filter(i=>i.type==="text").map(i=>i.text).join("\n") || "I’m ready.";
-    return Response.json({reply});
+
+    return NextResponse.json({ message: response.output_text || "I’m here. Please try that again." });
   } catch (error) {
-    return Response.json({error:error.message||"Unexpected Grace AI error."},{status:500});
+    console.error("Grace AI error:", error);
+    return NextResponse.json(
+      { error: "Grace AI had trouble responding. Please try again." },
+      { status: 500 }
+    );
   }
 }

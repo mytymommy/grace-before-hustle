@@ -1,176 +1,82 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import BrandHeader from "../components/BrandHeader";
-import AppNav from "../components/AppNav";
-import { defaultTemplate } from "../lib/defaults";
-import { readJSON, writeJSON } from "../lib/storage";
+import PageHeader from "../components/PageHeader";
+
+const defaults = {
+  Morning: [
+    { id: 1, time: "7:00 AM", text: "Bible and prayer" },
+    { id: 2, time: "8:00 AM", text: "Breakfast and family reset" }
+  ],
+  Afternoon: [
+    { id: 3, time: "12:30 PM", text: "Lunch and quiet reset" },
+    { id: 4, time: "2:00 PM", text: "Content or business focus" }
+  ],
+  Evening: [
+    { id: 5, time: "6:00 PM", text: "Family dinner" },
+    { id: 6, time: "8:30 PM", text: "Evening Bible and prepare for tomorrow" }
+  ]
+};
 
 export default function RoutinesPage() {
-  const [template, setTemplate] = useState(defaultTemplate);
+  const [sections, setSections] = useState(defaults);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const saved = readJSON("gbh-template", defaultTemplate);
-    setTemplate(saved.blocks ? saved : defaultTemplate);
+    try {
+      const saved = localStorage.getItem("gbh-v6-routines");
+      if (saved) setSections(JSON.parse(saved));
+    } catch {}
+    setLoaded(true);
   }, []);
 
   useEffect(() => {
-    writeJSON("gbh-template", template);
-  }, [template]);
+    if (loaded) localStorage.setItem("gbh-v6-routines", JSON.stringify(sections));
+  }, [sections, loaded]);
 
-  function updateBlock(blockId, changes) {
-    setTemplate((current) => ({
+  function addTask(section) {
+    setSections((current) => ({
       ...current,
-      blocks: current.blocks.map((block) =>
-        block.id === blockId ? { ...block, ...changes } : block
-      ),
+      [section]: [...current[section], { id: Date.now(), time: "", text: "New routine item" }]
     }));
   }
 
-  function addTask(blockId) {
-    const text = window.prompt("New recurring task");
-    if (!text?.trim()) return;
-    const block = template.blocks.find((item) => item.id === blockId);
-    updateBlock(blockId, { tasks: [...block.tasks, text.trim()] });
-  }
-
-  function editTask(blockId, taskIndex) {
-    const block = template.blocks.find((item) => item.id === blockId);
-    const value = window.prompt("Edit task", block.tasks[taskIndex]);
-    if (value === null) return;
-
-    updateBlock(blockId, {
-      tasks: block.tasks
-        .map((task, index) => (index === taskIndex ? value.trim() : task))
-        .filter(Boolean),
-    });
-  }
-
-  function addBlock() {
-    const title = window.prompt("Schedule block name");
-    if (!title?.trim()) return;
-
-    setTemplate((current) => ({
+  function updateTask(section, id, field, value) {
+    setSections((current) => ({
       ...current,
-      blocks: [
-        ...current.blocks,
-        {
-          id: `block-${Date.now()}`,
-          title: title.trim(),
-          startTime: "09:00",
-          endTime: "10:00",
-          icon: "♡",
-          showIcon: false,
-          tasks: [],
-        },
-      ],
+      [section]: current[section].map((task) => task.id === id ? { ...task, [field]: value } : task)
     }));
   }
 
-  function removeBlock(blockId) {
-    if (!window.confirm("Remove this schedule block?")) return;
-    setTemplate((current) => ({
+  function removeTask(section, id) {
+    setSections((current) => ({
       ...current,
-      blocks: current.blocks.filter((block) => block.id !== blockId),
+      [section]: current[section].filter((task) => task.id !== id)
     }));
   }
 
   return (
-    <main className="appPageShell">
-      <BrandHeader />
-      <div className="pageWrap">
-        <section className="pageHeading">
-          <p className="eyebrow">Routine Builder</p>
-          <h1>Build a rhythm that fits <span className="scriptAccent">your life.</span></h1>
-          <p>Times, titles, icons, and tasks are all editable. Icons are optional.</p>
-        </section>
-
-        <section className="settingsCard compactSettings">
-          <label>
-            <span>Schedule name</span>
-            <input
-              value={template.name}
-              onChange={(event) => setTemplate({ ...template, name: event.target.value })}
-            />
-          </label>
-        </section>
-
-        <div className="routineEditor">
-          {template.blocks.map((block) => (
-            <section className="editorSection" key={block.id}>
-              <div className="editorBlockHeader">
-                <div className="timeFields">
-                  <label>
-                    <span>Start</span>
-                    <input
-                      type="time"
-                      value={block.startTime}
-                      onChange={(event) => updateBlock(block.id, { startTime: event.target.value })}
-                    />
-                  </label>
-                  <label>
-                    <span>End</span>
-                    <input
-                      type="time"
-                      value={block.endTime}
-                      onChange={(event) => updateBlock(block.id, { endTime: event.target.value })}
-                    />
-                  </label>
-                </div>
-
-                <label className="titleField">
-                  <span>Block name</span>
-                  <input
-                    value={block.title}
-                    onChange={(event) => updateBlock(block.id, { title: event.target.value })}
-                  />
-                </label>
-
-                <div className="iconControls">
-                  <label className="toggleLabel">
-                    <input
-                      type="checkbox"
-                      checked={block.showIcon}
-                      onChange={(event) => updateBlock(block.id, { showIcon: event.target.checked })}
-                    />
-                    <span>Show icon</span>
-                  </label>
-                  <input
-                    className="iconInput"
-                    value={block.icon}
-                    disabled={!block.showIcon}
-                    onChange={(event) => updateBlock(block.id, { icon: event.target.value })}
-                    aria-label="Optional icon"
-                  />
-                </div>
-              </div>
-
-              <div className="editableTasks">
-                {block.tasks.map((task, index) => (
-                  <button
-                    className="editableRow"
-                    onClick={() => editTask(block.id, index)}
-                    key={`${block.id}-${index}`}
-                  >
-                    <span>♡</span>
-                    <strong>{task}</strong>
-                    <small>Edit</small>
-                  </button>
-                ))}
-              </div>
-
-              <div className="editorActions">
-                <button onClick={() => addTask(block.id)}>＋ Add task</button>
-                <button className="dangerText" onClick={() => removeBlock(block.id)}>Remove block</button>
-              </div>
-            </section>
-          ))}
-        </div>
-
-        <button className="button gold wide" onClick={addBlock}>＋ Add Schedule Block</button>
-        <p className="saveNote">Changes save automatically and begin with the next fresh daily list.</p>
+    <div className="standard-page page-width">
+      <PageHeader eyebrow="YOUR PEACEFUL RHYTHM" title="Routine Builder" description="Edit your day around what matters most. Your changes save automatically on this device." />
+      <div className="routine-columns">
+        {Object.entries(sections).map(([section, tasks]) => (
+          <section className="routine-section" key={section}>
+            <div className="routine-section-title">
+              <h2>{section}</h2>
+              <button onClick={() => addTask(section)}>＋ Add</button>
+            </div>
+            <div className="routine-items">
+              {tasks.map((task) => (
+                <article className="routine-item" key={task.id}>
+                  <input className="routine-time" value={task.time} onChange={(e) => updateTask(section, task.id, "time", e.target.value)} aria-label={`${section} time`} />
+                  <input value={task.text} onChange={(e) => updateTask(section, task.id, "text", e.target.value)} aria-label={`${section} task`} />
+                  <button onClick={() => removeTask(section, task.id)} aria-label="Remove task">×</button>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
-      <AppNav />
-    </main>
+    </div>
   );
 }

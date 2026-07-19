@@ -1,88 +1,73 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import BrandHeader from "../components/BrandHeader";
-import AppNav from "../components/AppNav";
-import { readJSON, writeJSON } from "../lib/storage";
+import PageHeader from "../components/PageHeader";
+
+const defaults = {
+  firstName: "Miyah",
+  focus: "Faith, family, peace, and purpose",
+  dailyReset: "12:00 AM",
+  emojis: true,
+  faith: true,
+  family: true,
+  meals: true,
+  fitness: true,
+  content: true,
+  trading: true,
+  travel: true
+};
 
 export default function SettingsPage() {
-  const [settings, setSettings] = useState({
-    rollover: "later",
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    peacefulCelebrations: true,
-    reducedMotion: false,
-  });
+  const [settings, setSettings] = useState(defaults);
+  const [saved, setSaved] = useState("");
 
   useEffect(() => {
-    setSettings(readJSON("gbh-settings", settings));
+    try {
+      const value = localStorage.getItem("gbh-v6-settings");
+      if (value) setSettings(JSON.parse(value));
+    } catch {}
   }, []);
 
-  useEffect(() => {
-    writeJSON("gbh-settings", settings);
-  }, [settings]);
+  function update(field, value) {
+    setSettings((current) => ({ ...current, [field]: value }));
+  }
+
+  function save() {
+    localStorage.setItem("gbh-v6-settings", JSON.stringify(settings));
+    setSaved("Saved on this device.");
+    setTimeout(() => setSaved(""), 2500);
+  }
+
+  const modules = ["faith", "family", "meals", "fitness", "content", "trading", "travel"];
 
   return (
-    <main className="appPageShell">
-      <BrandHeader />
-      <div className="pageWrap">
-        <section className="pageHeading">
-          <p className="eyebrow">My Life Builder</p>
-          <h1>Shape the system around <span className="scriptAccent">your season.</span></h1>
-          <p>These settings control how Grace Before Hustle supports your real life.</p>
-        </section>
+    <div className="standard-page page-width">
+      <PageHeader eyebrow="MAKE IT YOURS" title="My Life Builder" description="Personalize the system around your real life. These starter settings save on this device." />
 
-        <section className="settingsCard">
-          <label>
-            <span>At the start of a new day, unfinished tasks should</span>
-            <select
-              value={settings.rollover}
-              onChange={(event) => setSettings({ ...settings, rollover: event.target.value })}
-            >
-              <option value="later">Move gently to my Later List</option>
-              <option value="history">Remain only in yesterday’s history</option>
-            </select>
-          </label>
+      <section className="settings-panel">
+        <div className="field-grid">
+          <label>First name<input value={settings.firstName} onChange={(e) => update("firstName", e.target.value)} /></label>
+          <label>Current focus<input value={settings.focus} onChange={(e) => update("focus", e.target.value)} /></label>
+          <label>Daily reset time<input value={settings.dailyReset} onChange={(e) => update("dailyReset", e.target.value)} /></label>
+        </div>
 
-          <label>
-            <span>Detected timezone</span>
-            <input value={settings.timezone} readOnly />
-          </label>
+        <div className="settings-section">
+          <h2>Visible modules</h2>
+          <div className="toggle-grid">
+            {modules.map((module) => (
+              <label key={module}>
+                <input type="checkbox" checked={settings[module]} onChange={(e) => update(module, e.target.checked)} />
+                <span>{module.charAt(0).toUpperCase() + module.slice(1)}</span>
+              </label>
+            ))}
+          </div>
+        </div>
 
-          <label className="settingToggle">
-            <input
-              type="checkbox"
-              checked={settings.peacefulCelebrations}
-              onChange={(event) => setSettings({
-                ...settings,
-                peacefulCelebrations: event.target.checked,
-              })}
-            />
-            <span>Show peaceful completion celebrations</span>
-          </label>
-
-          <label className="settingToggle">
-            <input
-              type="checkbox"
-              checked={settings.reducedMotion}
-              onChange={(event) => setSettings({
-                ...settings,
-                reducedMotion: event.target.checked,
-              })}
-            />
-            <span>Reduce motion and animation</span>
-          </label>
-        </section>
-
-        <section className="settingsCard">
-          <p className="eyebrow">Grace Journey</p>
-          <h2>A peaceful progress system</h2>
-          <p>
-            Rooted → Steady → Blooming → Flourishing → Grace-Filled.
-            These stages celebrate consistency without pressure, competition, or gaming ranks.
-          </p>
-        </section>
-      </div>
-      <AppNav />
-    </main>
+        <div className="settings-actions">
+          <span>{saved}</span>
+          <button onClick={save}>Save My Settings</button>
+        </div>
+      </section>
+    </div>
   );
 }

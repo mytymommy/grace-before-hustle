@@ -1,23 +1,36 @@
-# Grace Before Hustle — Sprint 1 Luxury Foundation
+# Grace Before Hustle v6 Foundation
 
-## What changed
-- Removed all D-Rank, C-Rank, Foundation, and gaming language.
-- Added the peaceful Grace Journey: Rooted, Steady, Blooming, Flourishing, and Grace-Filled.
-- Rebuilt the logo asset with a transparent background so it blends into the interface.
-- Changed the palette to a cleaner white-cream rather than yellow cream.
-- Added an elegant serif and readable script accent system.
-- Added timestamped daily schedule blocks.
-- Added optional icons per schedule block.
-- Added editable start time, end time, title, icon visibility, icon, and recurring tasks.
-- Kept reliable local-date daily resets and Later List rollover.
-- Renamed Settings to My Life Builder.
-- Removed legacy Version 3 files that created the duplicate rank header.
+A clean Next.js foundation for the Grace Before Hustle life-management platform.
 
-## Replace
-Replace the matching files and folders in the existing repository. Delete old files when prompted.
+## Included
 
-## Publish
-1. Commit message: `Build Sprint 1 luxury foundation`
-2. Commit to main.
-3. Push origin.
-4. Wait for Vercel to show Ready.
+- Luxury cream, black, olive, and gold brand system
+- Gold heart logo rendered directly in code
+- Responsive desktop and mobile navigation
+- Dashboard with priorities, Grace Journey, scripture, prayer, schedule, and AI suggestions
+- Editable routines saved in the browser
+- My Life Builder settings saved in the browser
+- Grace AI route prepared for OpenAI
+- Content Studio and Trading HQ foundation pages
+- No D-Rank, XP, or Foundation ranking language
+
+## Install
+
+1. Back up your current project.
+2. Copy every item from this folder into the root of your `grace-before-hustle` repository.
+3. Choose **Replace/Merge** when Windows asks.
+4. In GitHub Desktop, confirm files are at the root and under `app/`, not `docs/app/`.
+5. Commit and push.
+6. In Vercel, add `OPENAI_API_KEY` under Project Settings → Environment Variables.
+7. Redeploy after adding the key.
+
+## Local development
+
+```bash
+npm install
+npm run dev
+```
+
+## Important
+
+The dashboard, routines, and settings currently save to the individual browser using localStorage. A database and user login can be added in a future sprint.

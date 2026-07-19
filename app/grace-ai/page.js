@@ -1,33 +1,92 @@
 "use client";
-import { useState } from "react";
-import BrandHeader from "../components/BrandHeader";
-import AppNav from "../components/AppNav";
 
-const quick=[
-  "Give me 5 content ideas across my pillars.",
-  "Turn one family vlog into posts for every platform.",
-  "Build tomorrow’s Grace List around homeschool, content, dinner, and family time.",
-  "Write a caption for a Spend the Evening With Us vlog.",
-  "Review my MNQ A+ checklist and tell me what condition is missing.",
-];
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import PageHeader from "../components/PageHeader";
 
-export default function GraceAIPage(){
-  const [messages,setMessages]=useState([{role:"assistant",content:"Hi, I’m Grace AI. What do you need help organizing, creating, or reviewing today?"}]);
-  const [input,setInput]=useState(""); const [loading,setLoading]=useState(false);
-  const send=async(text=input)=>{
-    if(!text.trim()||loading)return;
-    const next=[...messages,{role:"user",content:text.trim()}];setMessages(next);setInput("");setLoading(true);
-    try{
-      const r=await fetch("/api/grace-ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:next})});
-      const d=await r.json();
-      setMessages([...next,{role:"assistant",content:d.reply||d.error||"Grace AI is not configured yet."}]);
-    }catch{setMessages([...next,{role:"assistant",content:"I could not connect. Check your Vercel environment variable."}]);}
-    setLoading(false);
-  };
-  return <main className="appPageShell"><BrandHeader/><div className="pageWrap">
-    <section className="pageHeading"><p className="eyebrow">Grace AI</p><h1>Your faith-first planning, content, and trading assistant.</h1></section>
-    <div className="quickPrompts">{quick.map(q=><button key={q} onClick={()=>send(q)}>{q}</button>)}</div>
-    <section className="chatWindow">{messages.map((m,i)=><div className={`message ${m.role}`} key={i}>{m.content}</div>)}{loading&&<div className="message assistant">Thinking…</div>}</section>
-    <div className="chatComposer"><textarea value={input} onChange={(e)=>setInput(e.target.value)} placeholder="Ask Grace AI…"/><button className="button gold" onClick={()=>send()}>Send</button></div>
-  </div><AppNav/></main>;
+function GraceAIChat() {
+  const params = useSearchParams();
+  const [messages, setMessages] = useState([
+    { role: "assistant", content: "Hi, I’m Grace. Tell me what you need help organizing today." }
+  ]);
+  const [input, setInput] = useState("");
+  const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    const prompt = params.get("prompt");
+    if (prompt) setInput(prompt);
+  }, [params]);
+
+  async function sendMessage(event) {
+    event.preventDefault();
+    const content = input.trim();
+    if (!content || status === "Thinking…") return;
+
+    const nextMessages = [...messages, { role: "user", content }];
+    setMessages(nextMessages);
+    setInput("");
+    setStatus("Thinking…");
+
+    try {
+      const response = await fetch("/api/grace-ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: nextMessages })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Grace AI could not respond.");
+      setMessages((current) => [...current, { role: "assistant", content: data.message }]);
+      setStatus("");
+    } catch (error) {
+      setStatus(error.message);
+    }
+  }
+
+  return (
+    <div className="ai-layout">
+      <section className="chat-panel">
+        <div className="chat-messages" aria-live="polite">
+          {messages.map((message, index) => (
+            <article className={`chat-message ${message.role}`} key={`${message.role}-${index}`}>
+              <span>{message.role === "assistant" ? "Grace" : "You"}</span>
+              <p>{message.content}</p>
+            </article>
+          ))}
+        </div>
+
+        <form className="chat-form" onSubmit={sendMessage}>
+          <textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask Grace to plan, organize, write, or simplify..." rows="4" />
+          <div>
+            <small>{status}</small>
+            <button type="submit">Send to Grace</button>
+          </div>
+        </form>
+      </section>
+
+      <aside className="ai-sidebar">
+        <p className="card-label">TRY ASKING</p>
+        {[
+          "Plan a peaceful week for my family",
+          "Create a quick allergy-aware meal plan",
+          "Build a 30-minute home workout",
+          "Give me five content ideas",
+          "Help me review my trading checklist"
+        ].map((prompt) => (
+          <button key={prompt} onClick={() => setInput(prompt)}>{prompt}</button>
+        ))}
+        <p className="ai-note">Important actions such as purchases, bookings, messages, and calendar changes should always require your approval.</p>
+      </aside>
+    </div>
+  );
+}
+
+export default function GraceAIPage() {
+  return (
+    <div className="standard-page page-width">
+      <PageHeader eyebrow="YOUR AI LIFE ASSISTANT" title="Grace AI" description="One peaceful place to plan, organize, create, and think through your next step." />
+      <Suspense fallback={<p>Loading Grace AI…</p>}>
+        <GraceAIChat />
+      </Suspense>
+    </div>
+  );
 }
