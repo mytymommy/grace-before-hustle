@@ -1,21 +1,23 @@
-# Grace Before Hustle v4 Core
+# Grace Before Hustle — Sprint 1 Luxury Foundation
 
-Includes:
-- Correct black, cream, gold, and olive brand system
-- User-provided logo
-- Editable recurring routines
-- Local-time daily reset with history and Later List
-- Content pillars and content calendar
-- Grace AI with secure Vercel API route
-- MNQ Trading HQ with editable A+ checklist, setup score, risk-to-reward, and journal
+## What changed
+- Removed all D-Rank, C-Rank, Foundation, and gaming language.
+- Added the peaceful Grace Journey: Rooted, Steady, Blooming, Flourishing, and Grace-Filled.
+- Rebuilt the logo asset with a transparent background so it blends into the interface.
+- Changed the palette to a cleaner white-cream rather than yellow cream.
+- Added an elegant serif and readable script accent system.
+- Added timestamped daily schedule blocks.
+- Added optional icons per schedule block.
+- Added editable start time, end time, title, icon visibility, icon, and recurring tasks.
+- Kept reliable local-date daily resets and Later List rollover.
+- Renamed Settings to My Life Builder.
+- Removed legacy Version 3 files that created the duplicate rank header.
 
-Important:
-- Trading HQ does not yet receive live MNQ market data.
-- Grace AI requires ANTHROPIC_API_KEY in Vercel.
-- Automatic social posting requires separate platform API connections and approvals.
+## Replace
+Replace the matching files and folders in the existing repository. Delete old files when prompted.
 
-Publish:
-1. Replace matching files in your repository.
-2. Commit: Build Grace Before Hustle v4 core
+## Publish
+1. Commit message: `Build Sprint 1 luxury foundation`
+2. Commit to main.
 3. Push origin.
-4. Vercel redeploys automatically.
+4. Wait for Vercel to show Ready.

@@ -1,9 +1,19 @@
-# Version 4 Core Build Log
+# Sprint 1 Build Log
 
-- Rebuilt brand around supplied logo and approved palette.
-- Separated recurring routine templates from daily completion records.
-- Added reliable local-date reset logic.
-- Added history archive and configurable Later List rollover.
-- Added content pillar and scheduled-content storage.
-- Added secure server-side Grace AI route for Vercel.
-- Added MNQ A+ setup checklist and trade journal foundation.
+Reviewed the current v4 package structure:
+- Next.js App Router
+- Shared BrandHeader and AppNav
+- Dashboard, routines, content, trading, Grace AI, and settings routes
+- localStorage persistence
+- Vercel server route for Grace AI
+
+Sprint 1 corrections:
+- Removed legacy dashboard layout/AppShell/Brand files.
+- Added transparent blended logo asset.
+- Removed gaming rank system.
+- Added peaceful Grace Journey stages.
+- Refined white-cream, gold, olive, and black visual system.
+- Added readable script accents.
+- Rebuilt dashboard around timestamped schedule blocks.
+- Made icons optional.
+- Expanded Routine Builder controls.
