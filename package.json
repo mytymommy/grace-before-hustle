@@ -1,17 +1,16 @@
 {
-  "name": "grace-before-hustle-v6",
-  "version": "6.0.0",
+  "name": "grace-before-hustle",
+  "version": "7.4.4",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "start": "next start"
   },
   "dependencies": {
-    "next": "15.2.4",
-    "openai": "^4.89.0",
-    "react": "19.0.0",
-    "react-dom": "19.0.0"
+    "next": "15.4.11",
+    "react": "19.1.5",
+    "react-dom": "19.1.5",
+    "openai": "7.3.0"
   }
 }

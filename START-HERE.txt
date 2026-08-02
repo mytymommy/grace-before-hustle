@@ -1,0 +1,13 @@
+GRACE BEFORE HUSTLE V7.4.4 — LIFESTYLE FOUNDATION
+
+1. Extract this ZIP.
+2. Open the extracted folder in VS Code.
+3. Confirm package.json is visible immediately in the left Explorer.
+4. Open Terminal.
+5. Run: npm.cmd install
+6. Run: npm.cmd run build
+7. Run: npm.cmd run dev
+8. Open: http://localhost:3000
+9. Open My Life Builder to show, hide, rename, reorder, or add lifestyle modules.
+
+This ZIP is packaged without a duplicate inner project folder.
