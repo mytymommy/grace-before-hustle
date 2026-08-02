@@ -1,11 +1,12 @@
 {
   "name": "grace-before-hustle",
-  "version": "7.4.4",
+  "version": "7.4.6",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "audit": "node scripts/audit-foundation.mjs"
   },
   "dependencies": {
     "next": "15.4.11",

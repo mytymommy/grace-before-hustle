@@ -1,4 +1,4 @@
-import FocusHubFoundation from "../components/FocusHubFoundation";
+import FocusHubPage from "../components/FocusHubPage";
 
 const config = {
   slug: "travel",
@@ -19,4 +19,4 @@ const config = {
 };
 
 export const metadata = { title: "Travel Planner" };
-export default function TravelPage() { return <FocusHubFoundation config={config} />; }
+export default function TravelPage() { return <FocusHubPage config={config} />; }

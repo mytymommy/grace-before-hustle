@@ -1106,8 +1106,87 @@
   .notificationActions { padding: 12px 18px; }
 }
 
-/* V7.4.1 Faith Foundation */
+/* V7.4.1 Faith Module */
 .dailyVerseLink { display: block; max-width: 760px; }
 .dailyVerseLink blockquote { transition: color 160ms ease; }
 .dailyVerseLink:hover blockquote { color: var(--gold-dark); }
 .dailyVerseLink > span { display: inline-flex; align-items: center; gap: 7px; color: var(--gold-dark); font-family: var(--serif); }
+
+/* V7.4.6 mobile header and complete routine controls */
+.mobileBrand {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--heading);
+}
+.mobileBrand img { width: 34px; height: 34px; object-fit: contain; }
+.mobileBrand span { display: grid; font-family: var(--serif); font-size: .66rem; font-weight: 700; line-height: 1.02; letter-spacing: .05em; text-transform: uppercase; }
+.mobileBrand em { color: var(--gold-dark); font-family: var(--script); font-size: 1.1rem; font-style: normal; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.taskFavoriteMark { display: inline-flex; margin-left: 7px; color: var(--gold-dark); font-size: .54rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.editorTaskComplete { opacity: .78; }
+.editorCompleteButton,
+.editorFavoriteButton {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+}
+.editorCompleteButtonActive { border-color: var(--olive); background: var(--olive); color: white; }
+.editorFavoriteButtonActive { border-color: var(--gold); color: var(--gold-dark); background: color-mix(in srgb, var(--gold) 12%, var(--surface)); }
+.editorIconPicker {
+  min-width: 115px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--gold-dark);
+}
+.editorIconPicker select { min-height: 40px; padding: 0 4px; border: 0; background: transparent; font-size: .68rem; }
+
+@media (min-width: 621px) {
+  .editorTaskRow { grid-template-columns: 38px 38px 120px minmax(0, 1fr) auto auto; }
+}
+
+@media (max-width: 620px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    gap: 8px;
+    min-height: 64px;
+    height: auto;
+    padding: 8px 10px;
+  }
+  .mobileBrand { display: flex; }
+  .topActions { gap: 1px; }
+  .iconButton,
+  .notificationButton,
+  .miniBrand { width: 39px; height: 39px; }
+  .dashboard { overflow-x: clip; }
+  .heroGrid,
+  .primaryGrid,
+  .quickGrid,
+  .focusGrid { min-width: 0; }
+  .scriptGreeting { font-size: clamp(2.25rem, 13vw, 3.25rem); }
+  .nameLine { flex-wrap: wrap; gap: 8px; }
+  .nameLine h1 { max-width: 100%; overflow-wrap: anywhere; font-size: clamp(3.3rem, 17vw, 4.6rem); }
+  .greetingBlock blockquote { font-size: 1.02rem; }
+  .routineTabs { margin-right: -12px; }
+  .editorTaskRow {
+    grid-template-columns: 38px 38px minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .editorIconPicker { grid-column: 1 / 3; grid-row: 2; min-width: 0; }
+  .taskNameField { grid-column: 3 / 5; grid-row: 1 / span 2; }
+  .reorderControls { grid-column: 1 / 3; grid-row: 3; }
+  .deleteTaskButton { grid-column: 4; grid-row: 3; }
+}

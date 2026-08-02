@@ -10,6 +10,21 @@ export const defaultProfile = {
   showTimeIcon: true,
 };
 
+export const taskIconOptions = [
+  { value: "heart", label: "Heart" },
+  { value: "book", label: "Bible / reading" },
+  { value: "cross", label: "Faith / prayer" },
+  { value: "dumbbell", label: "Fitness" },
+  { value: "droplet", label: "Water" },
+  { value: "utensils", label: "Meals" },
+  { value: "home", label: "Home" },
+  { value: "users", label: "Family" },
+  { value: "chart", label: "Trading / finance" },
+  { value: "camera", label: "Content" },
+  { value: "calendar", label: "Planning" },
+  { value: "leaf", label: "Purpose" },
+];
+
 const periodDefaults = {
   morning: {
     id: "morning",
@@ -19,6 +34,7 @@ const periodDefaults = {
     endTime: "11:59",
     icon: "☀",
     showIcon: true,
+    showTaskIcons: true,
     showOnDashboard: true,
     tasks: ["Bible Reading", "Prayer", "Water", "Breakfast", "Get ready", "Homeschool prep"],
   },
@@ -30,6 +46,7 @@ const periodDefaults = {
     endTime: "16:59",
     icon: "◐",
     showIcon: true,
+    showTaskIcons: true,
     showOnDashboard: true,
     tasks: ["Lunch", "Homeschool", "Home reset", "Content or business focus", "Water and movement"],
   },
@@ -41,6 +58,7 @@ const periodDefaults = {
     endTime: "21:30",
     icon: "☾",
     showIcon: true,
+    showTaskIcons: true,
     showOnDashboard: true,
     tasks: ["Dinner", "Family time", "Kitchen reset", "Prepare for tomorrow", "Prayer and wind down"],
   },
@@ -71,13 +89,78 @@ function inferPeriod(block) {
   return "evening";
 }
 
-function normalizeTasks(tasks) {
+function slug(value) {
+  return String(value || "task")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 34) || "task";
+}
+
+function inferTaskIcon(text) {
+  const value = String(text || "");
+  if (/bible|scripture|read|devotional/i.test(value)) return "book";
+  if (/prayer|faith|god|worship/i.test(value)) return "cross";
+  if (/workout|walk|movement|exercise|stretch/i.test(value)) return "dumbbell";
+  if (/water|hydrate/i.test(value)) return "droplet";
+  if (/trade|market|journal|budget|finance/i.test(value)) return "chart";
+  if (/meal|breakfast|lunch|dinner|kitchen|cook/i.test(value)) return "utensils";
+  if (/home|bed|clean|reset/i.test(value)) return "home";
+  if (/family|child|kids|homeschool/i.test(value)) return "users";
+  if (/content|film|edit|post/i.test(value)) return "camera";
+  if (/plan|schedule|prepare|tomorrow/i.test(value)) return "calendar";
+  return "heart";
+}
+
+export function createRoutineTask(text = "New routine task", options = {}) {
+  const clean = cleanText(text, "Routine task");
+  return {
+    id: options.id || `task-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+    text: clean,
+    icon: taskIconOptions.some((option) => option.value === options.icon) ? options.icon : inferTaskIcon(clean),
+    favorite: Boolean(options.favorite),
+  };
+}
+
+export function taskText(task) {
+  return typeof task === "string" ? task : cleanText(task?.text || task?.label, "Routine task");
+}
+
+export function taskIconName(task) {
+  if (typeof task === "object" && taskIconOptions.some((option) => option.value === task?.icon)) return task.icon;
+  return inferTaskIcon(taskText(task));
+}
+
+export function taskIsFavorite(task) {
+  return Boolean(typeof task === "object" && task?.favorite);
+}
+
+function normalizeTask(task, index, blockId) {
+  if (typeof task === "string") {
+    const text = cleanText(task, "Routine task");
+    return {
+      id: `${blockId}-task-${index + 1}-${slug(text)}`,
+      text,
+      icon: inferTaskIcon(text),
+      favorite: false,
+    };
+  }
+
+  const text = cleanText(task?.text || task?.label, "Routine task");
+  return {
+    id: cleanText(String(task?.id || ""), `${blockId}-task-${index + 1}-${slug(text)}`),
+    text,
+    icon: taskIconOptions.some((option) => option.value === task?.icon) ? task.icon : inferTaskIcon(text),
+    favorite: Boolean(task?.favorite),
+  };
+}
+
+function normalizeTasks(tasks, blockId) {
   if (!Array.isArray(tasks)) return [];
   return tasks
-    .map((task) => (typeof task === "string" ? task : task?.text || task?.label || ""))
-    .map((task) => task.trim())
     .filter(Boolean)
-    .slice(0, 40);
+    .slice(0, 40)
+    .map((task, index) => normalizeTask(task, index, blockId));
 }
 
 export function normalizeBlock(block, index = 0) {
@@ -90,20 +173,24 @@ export function normalizeBlock(block, index = 0) {
     endTime: "10:00",
     icon: "♡",
     showIcon: false,
+    showTaskIcons: true,
     showOnDashboard: true,
     tasks: [],
   };
+  const blockId = cleanText(String(block?.id || ""), fallback.id);
+  const sourceTasks = block?.tasks?.length ? block.tasks : fallback.tasks;
 
   return {
-    id: cleanText(String(block?.id || ""), fallback.id),
+    id: blockId,
     title: cleanText(block?.title, fallback.title),
     period,
     startTime: toMinutes(block?.startTime) === null ? fallback.startTime : block.startTime,
     endTime: toMinutes(block?.endTime) === null ? fallback.endTime : block.endTime,
     icon: cleanText(block?.icon, fallback.icon),
     showIcon: block?.showIcon ?? fallback.showIcon,
+    showTaskIcons: block?.showTaskIcons ?? fallback.showTaskIcons ?? true,
     showOnDashboard: block?.showOnDashboard ?? true,
-    tasks: normalizeTasks(block?.tasks?.length ? block.tasks : fallback.tasks),
+    tasks: normalizeTasks(sourceTasks, blockId),
   };
 }
 
@@ -128,7 +215,7 @@ export function normalizeTemplate(value) {
   return {
     id: cleanText(source.id, "default"),
     name: cleanText(source.name, "My Grace Day"),
-    displayIcons: Boolean(source.displayIcons),
+    displayIcons: source.displayIcons !== false,
     blocks,
   };
 }
@@ -163,9 +250,22 @@ export function routineCompletionKey(date = new Date()) {
   return `gbh-routine-completions-${year}-${month}-${day}`;
 }
 
-export function taskCompletionId(blockId, task, index) {
-  const slug = String(task || "task").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36);
-  return `${blockId}:${index}:${slug}`;
+export function taskCompletionId(blockId, task, index = 0) {
+  if (typeof task === "object" && task?.id) return `${blockId}:${task.id}`;
+  return `${blockId}:${index}:${slug(taskText(task))}`;
+}
+
+export function migrateRoutineCompletions(template, value) {
+  const source = value && typeof value === "object" ? value : {};
+  const next = { ...source };
+  normalizeTemplate(template).blocks.forEach((block) => {
+    block.tasks.forEach((task, index) => {
+      const currentId = taskCompletionId(block.id, task, index);
+      const previousId = `${block.id}:${index}:${slug(taskText(task))}`;
+      if (next[currentId] === undefined && next[previousId] !== undefined) next[currentId] = Boolean(next[previousId]);
+    });
+  });
+  return next;
 }
 
 export function formatTime(value) {

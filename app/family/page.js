@@ -1,4 +1,4 @@
-import FocusHubFoundation from "../components/FocusHubFoundation";
+import FocusHubPage from "../components/FocusHubPage";
 
 const config = {
   slug: "family",
@@ -19,4 +19,4 @@ const config = {
 };
 
 export const metadata = { title: "Family Hub" };
-export default function FamilyPage() { return <FocusHubFoundation config={config} />; }
+export default function FamilyPage() { return <FocusHubPage config={config} />; }

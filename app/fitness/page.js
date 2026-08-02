@@ -1,4 +1,4 @@
-import FocusHubFoundation from "../components/FocusHubFoundation";
+import FocusHubPage from "../components/FocusHubPage";
 
 const config = {
   slug: "fitness",
@@ -19,4 +19,4 @@ const config = {
 };
 
 export const metadata = { title: "Fitness HQ" };
-export default function FitnessPage() { return <FocusHubFoundation config={config} />; }
+export default function FitnessPage() { return <FocusHubPage config={config} />; }

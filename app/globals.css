@@ -671,7 +671,7 @@ html[data-reduced-motion="true"] *::after { animation-duration: 0.001ms !importa
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Grace Before Hustle V7.4 — Stability, Daily Flow, OpenAI, Search Foundation
+   Grace Before Hustle V7.4 — Stability, Daily Flow, OpenAI, Search Base
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 body { min-width: 320px; }
@@ -864,7 +864,9 @@ code {
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--gold) 8%, var(--surface) 92%);
 }
-.routinePeriodBar > span { color: var(--gold-deep); font-size: .66rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.routinePeriodMeta { display: grid; gap: 4px; }
+.routinePeriodMeta > span { color: var(--gold-deep); font-size: .66rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.routinePeriodMeta > strong { color: var(--muted); font-size: .7rem; font-weight: 650; }
 .dashboardToggle { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .72rem; font-weight: 700; }
 .dashboardToggle input { width: auto; }
 .editorBlockHeader { background: linear-gradient(135deg, var(--paper-soft), color-mix(in srgb, var(--surface) 88%, var(--paper-soft) 12%)); }
@@ -880,7 +882,24 @@ code {
 .inlineTaskRow:last-child { border-bottom: 0; }
 .inlineTaskRow > input { min-height: 44px; border-color: transparent; background: transparent; }
 .inlineTaskRow > input:focus { border-color: var(--gold); background: var(--surface); }
-.taskHeart { color: var(--gold-deep); font-size: 1.2rem; }
+.taskHeart {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gold-deep);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.taskHeart:hover,
+.taskHeart:focus-visible { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent); outline: none; }
+.taskHeartComplete { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--gold-deep); }
+.inlineTaskRow.taskComplete > input { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
 .inlineTaskActions { display: flex; gap: 5px; }
 .inlineTaskActions button {
   width: 34px;
@@ -1049,6 +1068,7 @@ html[data-gbh-mode="dark"] .button.gold { color: var(--sidebar-bg); }
   .inlineTaskRow { grid-template-columns: 28px minmax(0, 1fr); }
   .inlineTaskActions { grid-column: 2; }
   .routinePeriodBar { align-items: flex-start; flex-direction: column; }
+  .routinePeriodMeta { width: 100%; }
   .message { width: 92%; }
   .chatComposer > div { align-items: stretch; flex-direction: column; }
   .chatComposer .button { width: 100%; }
@@ -1058,7 +1078,7 @@ html[data-gbh-mode="dark"] .button.gold { color: var(--sidebar-bg); }
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Grace Before Hustle V7.4.1 — Faith Foundation
+   Grace Before Hustle V7.4.1 — Faith Module
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 .faithWrap { width: min(1240px, 100%); }
 .faithHeading { align-items: center; }
@@ -1676,3 +1696,140 @@ html[data-gbh-mode="dark"] .faithFeatureCard { background: color-mix(in srgb, va
   .journeyStageCard:last-child { grid-column: auto; }
   .journeyPath { line-height: 1.65; }
 }
+
+/* V7.4.6 foundation audit: routine controls and mobile-safe layouts */
+.routineVisibilityControls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 14px; }
+.routineTaskEditorRow {
+  display: grid;
+  grid-template-columns: 36px 38px 38px minmax(120px, 150px) minmax(220px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  transition: opacity 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.routineTaskEditorRow:last-child { border-bottom: 0; }
+.routineTaskEditorRow.dragging { opacity: .48; background: color-mix(in srgb, var(--gold) 9%, var(--surface)); }
+.routineTaskEditorRow.taskComplete .routineTaskName { color: var(--muted); text-decoration: line-through; }
+.taskDragHandle,
+.taskCompleteButton,
+.taskFavoriteButton,
+.routineTaskActions button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.taskDragHandle { cursor: grab; touch-action: none; color: var(--gold-deep); }
+.taskDragHandle:active { cursor: grabbing; }
+.taskDragHandle span { font-size: .95rem; letter-spacing: -4px; transform: translateX(-2px); }
+.taskCompleteButton { border-radius: 50%; }
+.taskCompleteButton.complete { border-color: var(--olive); background: var(--olive); color: white; }
+.taskFavoriteButton { border-radius: 50%; }
+.taskFavoriteButton.favorite { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 13%, var(--surface)); color: var(--gold-deep); }
+.taskIconPicker {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-soft);
+}
+.taskIconPicker select { min-height: 40px; padding: 0 4px; border: 0; background: transparent; font-size: .7rem; }
+.taskIconPreview { display: grid; place-items: center; color: var(--gold-deep); }
+.routineTaskName { min-height: 44px; border-color: transparent; background: transparent; }
+.routineTaskName:focus { border-color: var(--gold); background: var(--surface); }
+.routineTaskActions { display: flex; gap: 5px; }
+.routineTaskActions button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-deep); }
+.routineTaskActions button:disabled { opacity: .28; cursor: not-allowed; }
+.globalToast {
+  position: fixed;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 180;
+  max-width: min(390px, calc(100vw - 28px));
+  padding: 13px 17px;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 14px;
+  background: var(--dark-panel);
+  color: var(--on-dark);
+  box-shadow: var(--shadow);
+}
+.taskFavoriteText { display: inline-block; margin-left: 8px; color: var(--gold-deep); font-size: .55rem; letter-spacing: .08em; text-transform: uppercase; }
+.graceTask:has(svg) { grid-template-columns: 32px 24px 1fr; }
+.appNav { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
+
+@media (max-width: 760px) {
+  .routineTaskEditorRow {
+    grid-template-columns: 36px 38px 38px minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 10px;
+  }
+  .taskIconPicker { grid-column: 1 / 4; grid-row: 2; }
+  .routineTaskName { grid-column: 4 / 6; grid-row: 1 / span 2; }
+  .routineTaskActions { grid-column: 1 / 6; justify-content: flex-end; }
+}
+
+@media (max-width: 620px) {
+  body { overflow-x: hidden; }
+  .brandHeader {
+    position: sticky;
+    top: 0;
+    justify-content: space-between;
+    min-height: 68px;
+    padding: 8px 12px;
+  }
+  .brandIdentity { max-width: calc(100% - 54px); }
+  .brandMark { width: 42px; height: 42px; }
+  .brandWords > span { font-size: .72rem; }
+  .brandWords > strong { font-size: 1rem; }
+  .brandWords > small { margin-top: 4px; font-size: .45rem; }
+  .topNav.open {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 10px;
+    left: 10px;
+    z-index: 80;
+    max-height: min(72vh, 620px);
+    overflow-y: auto;
+    gap: 0;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .topNav.open a { padding: 12px 13px; border-radius: 10px; }
+  .topNav.open a.active { background: color-mix(in srgb, var(--gold) 13%, var(--surface)); color: var(--gold-deep); }
+  .routinePeriodBar { align-items: stretch; }
+  .routineVisibilityControls { justify-content: flex-start; }
+  .routineTaskEditorRow {
+    grid-template-columns: 34px 36px 36px minmax(0, 1fr);
+    padding: 9px 8px;
+  }
+  .taskIconPicker { grid-column: 1 / 4; grid-row: 2; }
+  .routineTaskName { grid-column: 4; grid-row: 1 / span 2; min-width: 0; }
+  .routineTaskActions { grid-column: 1 / 5; }
+  .editorActions { align-items: stretch; flex-direction: column; }
+  .editorActions > div { justify-content: space-between; }
+  .appNav { overflow-x: auto; grid-auto-flow: column; grid-auto-columns: minmax(60px, 1fr); grid-template-columns: none; }
+  .appNav a { min-width: 60px; }
+  .appNav small { max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .focusHubHeroCard { grid-template-columns: auto minmax(0, 1fr); padding: 18px; }
+  .focusHubProgress { grid-column: 1 / -1; }
+  .focusHubStep { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .focusHubStep input { min-width: 0; }
+  .pageHeading h1 { overflow-wrap: anywhere; }
+  .moduleCardHeader { align-items: flex-start; flex-direction: column; }
+  .globalToast { right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); left: 12px; }
+}
+.themePreviewButton { display: inline-flex; align-items: center; justify-content: center; width: fit-content; padding: 10px 16px; border-radius: 999px; background: var(--preview-accent); color: var(--preview-sidebar); font-weight: 800; }

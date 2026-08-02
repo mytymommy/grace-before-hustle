@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import FocusHubFoundation from "../../components/FocusHubFoundation";
+import FocusHubPage from "../../components/FocusHubPage";
 import useLifeModules from "../../components/useLifeModules";
 import { moduleById } from "../../lib/modules";
 
@@ -35,5 +35,5 @@ export default function CustomLifestyleModulePage() {
     roadmap: ["Personalized daily intention", "Editable action steps", "Reflection and notes", "Future Grace AI connection"],
   };
 
-  return <FocusHubFoundation config={config} />;
+  return <FocusHubPage config={config} />;
 }

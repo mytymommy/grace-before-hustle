@@ -25,6 +25,7 @@ import {
   normalizeTemplate,
   routineCompletionKey,
   taskCompletionId,
+  taskText,
   TEMPLATE_STORAGE_KEY,
 } from "../lib/routines";
 
@@ -160,7 +161,7 @@ export default function FaithPage() {
     const next = { ...(completions && typeof completions === "object" ? completions : {}) };
     template.blocks.forEach((block) => {
       block.tasks.forEach((task, index) => {
-        if (!found && /bible|scripture|faith time|devotional/i.test(task)) {
+        if (!found && /bible|scripture|faith time|devotional/i.test(taskText(task))) {
           next[taskCompletionId(block.id, task, index)] = true;
           found = true;
         }

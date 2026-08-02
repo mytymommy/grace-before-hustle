@@ -11,15 +11,20 @@ import { defaultTemplate } from "../lib/defaults";
 import { readJSON, writeJSON } from "../lib/storage";
 import { FAITH_CUSTOM_TOPICS_KEY, FAITH_FAVORITES_KEY, FAITH_JOURNAL_KEY, FAITH_MAPPING_KEY, getDailyVerse } from "../lib/faith";
 import {
+  createRoutineTask,
   defaultProfile,
   findActiveBlock,
   formatTime,
   getGreeting,
+  migrateRoutineCompletions,
   normalizeTemplate,
   NOTIFICATION_READ_KEY,
   PROFILE_STORAGE_KEY,
   routineCompletionKey,
   taskCompletionId,
+  taskIconName,
+  taskIconOptions,
+  taskText,
   TEMPLATE_STORAGE_KEY,
 } from "../lib/routines";
 
@@ -41,21 +46,8 @@ const graceAiSuggestions = [
   "Help me prepare for today’s trades...",
 ];
 
-const taskIconRules = [
-  [/bible|scripture|read/i, "book"],
-  [/prayer|faith|god|worship/i, "cross"],
-  [/workout|walk|movement|exercise/i, "dumbbell"],
-  [/water|hydrate/i, "droplet"],
-  [/trade|market|journal/i, "chart"],
-  [/meal|breakfast|lunch|dinner|kitchen|cook/i, "utensils"],
-  [/home|bed|clean|reset/i, "home"],
-  [/family|child|kids/i, "users"],
-  [/content|film|edit|post/i, "camera"],
-  [/plan|schedule|prepare|tomorrow/i, "calendar"],
-];
-
 function taskIcon(task) {
-  return taskIconRules.find(([pattern]) => pattern.test(task))?.[1] || "heart";
+  return taskIconName(task);
 }
 
 function todayKey() {
@@ -85,7 +77,7 @@ function buildSearchIndex(template, lifeModules) {
   template.blocks.forEach((block) => {
     base.push({ id: `routine-${block.id}`, title: block.title, detail: `${formatTime(block.startTime)}–${formatTime(block.endTime)} routine`, href: "/routines", icon: "calendar" });
     block.tasks.forEach((task, index) => {
-      base.push({ id: `routine-${block.id}-${index}`, title: task, detail: `Task in ${block.title}`, href: "/routines", icon: taskIcon(task) });
+      base.push({ id: `routine-${block.id}-${index}`, title: taskText(task), detail: `Task in ${block.title}`, href: "/routines", icon: taskIcon(task) });
     });
   });
 
@@ -211,7 +203,7 @@ export default function DashboardHome() {
     updateClock();
     const storedTemplate = normalizeTemplate(readJSON(TEMPLATE_STORAGE_KEY, defaultTemplate));
     const storedProfile = { ...defaultProfile, ...readJSON(PROFILE_STORAGE_KEY, defaultProfile) };
-    const storedCompletions = readJSON(routineCompletionKey(), {});
+    const storedCompletions = migrateRoutineCompletions(storedTemplate, readJSON(routineCompletionKey(), {}));
     const storedRead = readJSON(NOTIFICATION_READ_KEY, []);
     const storedFocus = readJSON(FOCUS_STORAGE_KEY, "Faith");
 
@@ -341,23 +333,32 @@ export default function DashboardHome() {
     }));
   }
 
-  function updateTask(blockId, index, value) {
+  function updateTask(blockId, index, changes) {
     setTemplate((current) => ({
       ...current,
       blocks: current.blocks.map((block) => block.id === blockId
-        ? { ...block, tasks: block.tasks.map((task, taskIndex) => taskIndex === index ? value : task) }
+        ? { ...block, tasks: block.tasks.map((task, taskIndex) => taskIndex === index ? { ...task, ...changes } : task) }
         : block),
     }));
   }
 
   function addTask(blockId) {
-    updateBlock(blockId, { tasks: [...(template.blocks.find((block) => block.id === blockId)?.tasks || []), "New routine task"] });
+    const block = template.blocks.find((item) => item.id === blockId);
+    if (!block) return;
+    updateBlock(blockId, { tasks: [...block.tasks, createRoutineTask()] });
   }
 
   function removeTask(blockId, index) {
     const block = template.blocks.find((item) => item.id === blockId);
-    if (!block) return;
+    const task = block?.tasks[index];
+    if (!block || !task || !window.confirm(`Delete “${taskText(task)}”?`)) return;
     updateBlock(blockId, { tasks: block.tasks.filter((_, taskIndex) => taskIndex !== index) });
+    setCompletions((current) => {
+      const next = { ...current };
+      delete next[taskCompletionId(blockId, task, index)];
+      return next;
+    });
+    setToast("Task deleted.");
   }
 
   function moveTask(blockId, index, direction) {
@@ -465,13 +466,17 @@ export default function DashboardHome() {
       <div className={styles.mainColumn}>
         <header className={styles.topbar}>
           <button type="button" className={styles.iconButton} aria-label="Open menu" onClick={() => setMenuOpen(true)}><Icon name="menu" size={25} /></button>
+          <Link href="/dashboard" className={styles.mobileBrand} aria-label="Grace Before Hustle dashboard">
+            <Image src="/grace-mark.png" width={38} height={38} alt="" />
+            <span>Grace Before <em>Hustle</em></span>
+          </Link>
           <div className={styles.topActions}>
             <button type="button" className={styles.iconButton} aria-label="Search Grace Before Hustle" onClick={openSearch}><Icon name="search" size={24} /></button>
             <button type="button" className={styles.notificationButton} aria-label={`${displayedUnread} unread notifications`} onClick={() => setNotificationsOpen(true)}>
               <Icon name="bell" size={23} />
               {displayedUnread > 0 && <span>{Math.min(displayedUnread, 9)}</span>}
             </button>
-            <div className={styles.miniBrand}><Icon name="heart" size={22} /></div>
+            <Link href="/faith?tab=history" className={styles.miniBrand} aria-label="Open saved verses and favorites"><Icon name="heart" size={22} /></Link>
           </div>
         </header>
 
@@ -545,7 +550,7 @@ export default function DashboardHome() {
                     {selectedTaskEntries.length ? selectedTaskEntries.map(({ task, index, id }) => (
                       <label key={id} className={styles.routineItem}>
                         <span className={styles.routineIcon}><Icon name={taskIcon(task)} size={24} /></span>
-                        <span className={completions[id] ? styles.routineLabelDone : ""}>{task}</span>
+                        <span className={completions[id] ? styles.routineLabelDone : ""}>{taskText(task)}{task.favorite && <small className={styles.taskFavoriteMark}>Saved</small>}</span>
                         <input type="checkbox" checked={Boolean(completions[id])} onChange={() => toggleTask(selectedBlock, task, index)} />
                         <span className={`${styles.checkCircle} ${completions[id] ? styles.checked : ""}`}>{completions[id] && <Icon name="check" size={16} strokeWidth={2.4} />}</span>
                       </label>
@@ -600,17 +605,23 @@ export default function DashboardHome() {
             </div>
 
             <div className={styles.editorTaskList}>
-              {selectedBlock.tasks.map((task, index) => (
-                <div className={styles.editorTaskRow} key={`${selectedBlock.id}-${index}`}>
-                  <span className={styles.iconPreview}><Icon name={taskIcon(task)} size={22} /></span>
-                  <label className={styles.taskNameField}><span className={styles.srOnly}>Task name</span><input value={task} maxLength={80} onChange={(event) => updateTask(selectedBlock.id, index, event.target.value)} onBlur={(event) => { if (!event.target.value.trim()) updateTask(selectedBlock.id, index, "Routine task"); }} /></label>
+              {selectedBlock.tasks.map((task, index) => {
+                const completionId = taskCompletionId(selectedBlock.id, task, index);
+                const isComplete = Boolean(completions[completionId]);
+                return (
+                <div className={`${styles.editorTaskRow} ${isComplete ? styles.editorTaskComplete : ""}`} key={task.id}>
+                  <button type="button" className={`${styles.editorCompleteButton} ${isComplete ? styles.editorCompleteButtonActive : ""}`} onClick={() => toggleTask(selectedBlock, task, index)} aria-label={isComplete ? `Mark ${taskText(task)} incomplete` : `Complete ${taskText(task)}`}>{isComplete && <Icon name="check" size={15} />}</button>
+                  <button type="button" className={`${styles.editorFavoriteButton} ${task.favorite ? styles.editorFavoriteButtonActive : ""}`} onClick={() => updateTask(selectedBlock.id, index, { favorite: !task.favorite })} aria-label={task.favorite ? `Remove ${taskText(task)} from favorites` : `Favorite ${taskText(task)}`}><Icon name="heart" size={18} /></button>
+                  <label className={styles.editorIconPicker}><Icon name={taskIcon(task)} size={19} /><select value={taskIcon(task)} onChange={(event) => updateTask(selectedBlock.id, index, { icon: event.target.value })} aria-label={`Choose icon for ${taskText(task)}`}>{taskIconOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+                  <label className={styles.taskNameField}><span className={styles.srOnly}>Task name</span><input value={taskText(task)} maxLength={80} onChange={(event) => updateTask(selectedBlock.id, index, { text: event.target.value })} onBlur={(event) => { if (!event.target.value.trim()) updateTask(selectedBlock.id, index, { text: "Routine task" }); }} /></label>
                   <div className={styles.reorderControls}>
-                    <button type="button" onClick={() => moveTask(selectedBlock.id, index, -1)} disabled={index === 0} aria-label={`Move ${task} up`}><Icon name="up" size={17} /></button>
-                    <button type="button" onClick={() => moveTask(selectedBlock.id, index, 1)} disabled={index === selectedBlock.tasks.length - 1} aria-label={`Move ${task} down`}><Icon name="down" size={17} /></button>
+                    <button type="button" onClick={() => moveTask(selectedBlock.id, index, -1)} disabled={index === 0} aria-label={`Move ${taskText(task)} up`}><Icon name="up" size={17} /></button>
+                    <button type="button" onClick={() => moveTask(selectedBlock.id, index, 1)} disabled={index === selectedBlock.tasks.length - 1} aria-label={`Move ${taskText(task)} down`}><Icon name="down" size={17} /></button>
                   </div>
-                  <button type="button" className={styles.deleteTaskButton} onClick={() => removeTask(selectedBlock.id, index)} aria-label={`Delete ${task}`}><Icon name="trash" size={18} /></button>
+                  <button type="button" className={styles.deleteTaskButton} onClick={() => removeTask(selectedBlock.id, index)} aria-label={`Delete ${taskText(task)}`}><Icon name="trash" size={18} /></button>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             <button type="button" className={styles.addTaskButton} onClick={() => addTask(selectedBlock.id)}><Icon name="plus" size={18} />Add task</button>

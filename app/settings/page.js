@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import BrandHeader from "../components/BrandHeader";
 import AppNav from "../components/AppNav";
 import LifeModuleBuilder from "../components/LifeModuleBuilder";
@@ -170,7 +171,7 @@ export default function SettingsPage() {
               <span className="previewScript">Good Morning,</span>
               <h3>Nemiyah</h3>
               <p>Your personalized theme preview updates as you make changes.</p>
-              <button type="button">Continue with Grace</button>
+              <Link className="themePreviewButton" href="/dashboard">Continue with Grace</Link>
             </div>
           </div>
 

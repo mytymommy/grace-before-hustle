@@ -15,17 +15,35 @@ function buildDefaultState(config) {
   };
 }
 
-export default function FocusHubFoundation({ config }) {
-  const storageKey = `gbh-${config.slug}-foundation-v1`;
+function normalizeState(config, value) {
+  const fallback = buildDefaultState(config);
+  if (!value || typeof value !== "object") return fallback;
+  const steps = Array.isArray(value.steps)
+    ? value.steps.filter(Boolean).map((step, index) => ({
+        id: String(step?.id || `${config.slug}-saved-${index + 1}`),
+        label: typeof step?.label === "string" && step.label.trim() ? step.label : "Focus step",
+        complete: Boolean(step?.complete),
+      }))
+    : fallback.steps;
+  return {
+    intention: typeof value.intention === "string" ? value.intention : "",
+    notes: typeof value.notes === "string" ? value.notes : "",
+    steps,
+  };
+}
+
+export default function FocusHubPage({ config }) {
+  const storageKey = `gbh-${config.slug}-hub-v2`;
+  const previousStorageKey = `gbh-${config.slug}-foundation-v1`;
   const [state, setState] = useState(() => buildDefaultState(config));
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    const stored = readJSON(storageKey, null);
-    setState(stored && typeof stored === "object" ? { ...buildDefaultState(config), ...stored } : buildDefaultState(config));
+    const stored = readJSON(storageKey, readJSON(previousStorageKey, null));
+    setState(normalizeState(config, stored));
     setReady(true);
-  }, [config, storageKey]);
+  }, [config, previousStorageKey, storageKey]);
 
   useEffect(() => {
     if (!ready) return undefined;
@@ -52,6 +70,8 @@ export default function FocusHubFoundation({ config }) {
   }
 
   function removeStep(index) {
+    const step = state.steps[index];
+    if (!step || !window.confirm(`Delete “${step.label}”?`)) return;
     setState((current) => ({ ...current, steps: current.steps.filter((_, stepIndex) => stepIndex !== index) }));
   }
 
@@ -69,7 +89,7 @@ export default function FocusHubFoundation({ config }) {
             <h1>{config.title} <span className="scriptAccent">{config.scriptTitle}</span></h1>
             <p>{config.description}</p>
           </div>
-          <div className="focusHubStatus"><Icon name={config.icon} size={19} />{saved ? "Saved" : "Foundation ready"}</div>
+          <div className="focusHubStatus"><Icon name={config.icon} size={19} />{saved ? "Saved" : "Ready"}</div>
         </section>
 
         <section className="focusHubHeroCard">
