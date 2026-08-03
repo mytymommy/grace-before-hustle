@@ -430,7 +430,7 @@ export default function DashboardHome() {
   const profileInitial = profile.preferredName?.trim()?.[0]?.toUpperCase() || "G";
 
   return (
-    <div className={styles.appShell}>
+    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.0">
       <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}>
         <div className={styles.brandBlock}>
           <Image src="/grace-mark.png" width={92} height={92} alt="" className={styles.brandMark} priority />
@@ -465,7 +465,7 @@ export default function DashboardHome() {
 
       <div className={styles.mainColumn}>
         <header className={styles.topbar}>
-          <button type="button" className={styles.iconButton} aria-label="Open menu" onClick={() => setMenuOpen(true)}><Icon name="menu" size={25} /></button>
+          <button type="button" className={styles.iconButton} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((current) => !current)}><Icon name="menu" size={25} /></button>
           <Link href="/dashboard" className={styles.mobileBrand} aria-label="Grace Before Hustle dashboard">
             <Image src="/grace-mark.png" width={38} height={38} alt="" />
             <span>Grace Before <em>Hustle</em></span>

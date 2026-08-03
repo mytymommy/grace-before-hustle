@@ -1833,3 +1833,45 @@ html[data-gbh-mode="dark"] .faithFeatureCard { background: color-mix(in srgb, va
   .globalToast { right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); left: 12px; }
 }
 .themePreviewButton { display: inline-flex; align-items: center; justify-content: center; width: fit-content; padding: 10px 16px; border-radius: 999px; background: var(--preview-accent); color: var(--preview-sidebar); font-weight: 800; }
+
+
+/* V7.5.0 — stable mobile shell and release verification */
+html, body { max-width: 100%; overflow-x: clip; }
+.releaseStamp {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 28px auto 4px;
+  padding: 14px 18px;
+  color: var(--muted);
+  font-size: .72rem;
+  text-align: center;
+}
+.releaseStamp span { font-family: var(--serif); color: var(--heading); }
+.releaseStamp strong { color: var(--gold-deep); }
+.releaseStamp small { font-size: .68rem; }
+
+@media (max-width: 620px) {
+  .pageWrap { width: 100%; padding: 28px 14px 112px; }
+  .appNav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow: hidden;
+    grid-auto-flow: initial;
+    grid-auto-columns: initial;
+    min-height: 68px;
+  }
+  .appNav a { min-width: 0; min-height: 52px; align-content: center; border-radius: 12px; }
+  .appNav small { max-width: none; font-size: .5rem; overflow: visible; text-overflow: clip; }
+  .brandHeader { width: 100%; }
+  .brandIdentity { min-width: 0; }
+  .brandWords { min-width: 0; }
+  .brandWords > span, .brandWords > small { white-space: nowrap; }
+  .focusHubWrap, .routineEditor, .settingsCard, .moduleCard { min-width: 0; }
+  .focusHubGrid { grid-template-columns: minmax(0, 1fr); }
+  .focusHubStep { min-width: 0; }
+  .focusHubStep input { min-width: 0; }
+  .editorSection { overflow: hidden; }
+  .releaseStamp { padding-bottom: 4px; }
+}

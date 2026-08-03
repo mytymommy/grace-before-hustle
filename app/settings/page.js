@@ -7,6 +7,7 @@ import AppNav from "../components/AppNav";
 import LifeModuleBuilder from "../components/LifeModuleBuilder";
 import { readJSON, writeJSON } from "../lib/storage";
 import { graceStages } from "../lib/defaults";
+import { APP_VERSION, RELEASE_NAME } from "../lib/version";
 import { useTheme } from "../components/ThemeProvider";
 
 const colorFields = [
@@ -308,6 +309,12 @@ export default function SettingsPage() {
             It is a personal growth guide—not a competition.
           </p>
         </section>
+
+        <footer className="releaseStamp" data-gbh-version={APP_VERSION}>
+          <span>Grace Before Hustle</span>
+          <strong>Version {APP_VERSION}</strong>
+          <small>{RELEASE_NAME}</small>
+        </footer>
       </div>
       <AppNav />
     </main>

@@ -1,0 +1,1142 @@
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/GBH-VERSION.txt gbh75_release/GBH-VERSION.txt
+--- gbh75_work/GBH-VERSION.txt	1970-01-01 00:00:00.000000000 +0000
++++ gbh75_release/GBH-VERSION.txt	2026-08-03 04:39:47.371576103 +0000
+@@ -0,0 +1,6 @@
++GRACE BEFORE HUSTLE
++Version: 7.5.0
++Release: Mobile Foundation Repair
++Date: 2026-08-03
++
++This file intentionally changes with every release so GitHub Desktop can verify that a new package was installed.
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/INSTALL-INTO-GITHUB-V7.5.bat gbh75_release/INSTALL-INTO-GITHUB-V7.5.bat
+--- gbh75_work/INSTALL-INTO-GITHUB-V7.5.bat	1970-01-01 00:00:00.000000000 +0000
++++ gbh75_release/INSTALL-INTO-GITHUB-V7.5.bat	2026-08-03 04:40:09.599576536 +0000
+@@ -0,0 +1,94 @@
++@echo off
++setlocal EnableExtensions
++set "SOURCE=%~dp0"
++set "DEST=%USERPROFILE%\OneDrive\Documents\GitHub\grace-before-hustle"
++set "BACKUP=%USERPROFILE%\OneDrive\Documents\GBH-Backups\before-v7.5.0"
++
++if not exist "%DEST%\package.json" (
++  set "DEST=%USERPROFILE%\Documents\GitHub\grace-before-hustle"
++  set "BACKUP=%USERPROFILE%\Documents\GBH-Backups\before-v7.5.0"
++)
++
++if not exist "%DEST%\package.json" (
++  echo.
++  echo The GitHub-connected Grace Before Hustle folder was not found.
++  echo Open GitHub Desktop, choose Repository then Show in Explorer,
++  echo and confirm the project is named grace-before-hustle.
++  echo.
++  pause
++  exit /b 1
++)
++
++if not exist "%SOURCE%GBH-VERSION.txt" (
++  echo.
++  echo This release is incomplete because GBH-VERSION.txt is missing.
++  echo Download and extract the V7.5.0 ZIP again.
++  echo.
++  pause
++  exit /b 1
++)
++
++echo.
++echo Grace Before Hustle V7.5.0
++echo Installing into:
++echo %DEST%
++echo.
++echo Creating a safety backup at:
++echo %BACKUP%
++
++if not exist "%BACKUP%" mkdir "%BACKUP%" >nul 2>&1
++for %%D in (app public docs scripts) do (
++  if exist "%DEST%\%%D" robocopy "%DEST%\%%D" "%BACKUP%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
++)
++for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
++  if exist "%DEST%\%%F" copy /Y "%DEST%\%%F" "%BACKUP%\%%F" >nul
++)
++
++echo Replacing application source...
++for %%D in (app public docs scripts) do (
++  robocopy "%SOURCE%%%D" "%DEST%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
++  if errorlevel 8 goto :copyerror
++)
++
++for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
++  if exist "%SOURCE%%%F" copy /Y "%SOURCE%%%F" "%DEST%\%%F" >nul
++)
++
++if not exist "%DEST%\GBH-VERSION.txt" goto :copyerror
++findstr /C:"Version: 7.5.0" "%DEST%\GBH-VERSION.txt" >nul
++if errorlevel 1 goto :copyerror
++
++echo.
++echo V7.5.0 was copied successfully.
++echo Your .git folder, .env.local, node_modules, and .next were preserved.
++echo.
++echo Git should show changed files below:
++where git >nul 2>&1
++if errorlevel 1 (
++  echo Git command was not found here. Open GitHub Desktop to view the changes.
++) else (
++  git -C "%DEST%" status --short
++  echo.
++  git -C "%DEST%" status -sb
++)
++
++echo.
++echo Next steps:
++echo 1. Open GitHub Desktop.
++echo 2. Commit: Grace Before Hustle V7.5.0 mobile foundation repair
++echo 3. Push origin.
++echo 4. Confirm the Vercel deployment becomes Ready.
++echo 5. Open My Life Builder and confirm Version 7.5.0 appears at the bottom.
++echo.
++pause
++exit /b 0
++
++:copyerror
++echo.
++echo Windows could not finish installing V7.5.0.
++echo The safety backup remains at:
++echo %BACKUP%
++echo Send a screenshot of this window before trying again.
++echo.
++pause
++exit /b 1
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/README.md gbh75_release/README.md
+--- gbh75_work/README.md	2026-08-02 21:35:11.000000000 +0000
++++ gbh75_release/README.md	2026-08-03 04:39:47.371576103 +0000
+@@ -1,40 +1,33 @@
+-# Grace Before Hustle V7.4.6
++# Grace Before Hustle V7.5.0
+ 
+-A faith-first, customizable life-management web application built with Next.js.
++A faith-first, customizable life-management website built with Next.js.
+ 
+-## Current stable foundation
++## V7.5.0 focus
+ 
+-- Responsive dashboard
+-- Daily Scripture and Faith HQ
+-- Editable morning, afternoon, evening, and custom routines
+-- Shared task completion across Dashboard, Routine Builder, and Daily Grace List
+-- Task favorites, icons, reordering, editing, deletion, and automatic saving
+-- Search and notification center
+-- Grace AI OpenAI route foundation
+-- Custom themes and life modules
+-- Trading, Fitness, Meals, Homeschool, Family, Creator, Travel, Finance, Purpose, Resources, and custom-module routes
++- Clean mobile dashboard header: logo, menu, search, notifications, and favorites only
++- No legacy rank, points, streak, or duplicate mobile branding in the active source
++- Stable five-item mobile navigation
++- Routine task completion, favorites, icon selection, editing, reordering, and deletion
++- Automatic local saving for routines and module edits
++- Guarded automatic page recovery before showing an error fallback
++- Working dashboard cards and module routes
++- A visible version stamp in My Life Builder for deployment verification
+ 
+ ## Install into the GitHub-connected project
+ 
+-On Windows, extract the release and double-click:
++Extract the ZIP and double-click `INSTALL-INTO-GITHUB-V7.5.bat`. The installer makes a safety backup of the current source folders, fully replaces the application source, and prints `git status` so you can confirm GitHub detects the update.
+ 
+-```text
+-INSTALL-INTO-GITHUB.bat
+-```
+-
+-The installer mirrors `app`, `public`, `docs`, and `scripts` into the existing repository so obsolete files cannot remain. It preserves the Git repository, local environment file, dependencies, and build cache.
+-
+-## Verify
++## Verify locally
+ 
+ ```text
+ npm.cmd install
+-npm.cmd run audit
++npm.cmd run verify
+ npm.cmd run build
+ npm.cmd run dev
+ ```
+ 
+ Open `http://localhost:3000`.
+ 
+-## Environment
++## OpenAI environment
+ 
+ Copy `.env.example` to `.env.local` and place the real server-only OpenAI key in `.env.local`. Never commit `.env.local`.
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/START-HERE.txt gbh75_release/START-HERE.txt
+--- gbh75_work/START-HERE.txt	2026-08-02 21:35:11.000000000 +0000
++++ gbh75_release/START-HERE.txt	2026-08-03 04:39:47.371576103 +0000
+@@ -1,31 +1,12 @@
+-GRACE BEFORE HUSTLE V7.4.6 — MOBILE FOUNDATION AUDIT
++GRACE BEFORE HUSTLE V7.5.0 — MOBILE FOUNDATION REPAIR
+ 
+-RECOMMENDED INSTALLATION
++1. Extract this ZIP.
++2. Double-click INSTALL-INTO-GITHUB-V7.5.bat.
++3. The installer backs up and replaces the source in Documents\GitHub\grace-before-hustle.
++4. Confirm the installer ends by showing Git changes.
++5. Open GitHub Desktop, commit, and push.
++6. In Vercel, confirm the new deployment is Ready.
++7. Open My Life Builder and look for Version 7.5.0 to confirm the live site updated.
+ 
+-1. Stop the local website with Ctrl + C.
+-2. Extract this ZIP.
+-3. Double-click INSTALL-INTO-GITHUB.bat.
+-4. Open the GitHub-connected grace-before-hustle folder in VS Code.
+-5. Run:
+-
+-   npm.cmd install
+-   npm.cmd run audit
+-   npm.cmd run build
+-   npm.cmd run dev
+-
+-6. Test http://localhost:3000/dashboard and http://localhost:3000/routines.
+-7. Commit in GitHub Desktop only after the local tests pass.
+-
+-WHY THE INSTALLER MATTERS
+-
+-The installer mirrors the app folder. This removes obsolete pages and wrappers that ordinary copy-and-replace can leave in the GitHub repository.
+-
+-SAFE FILES
+-
+-The installer does not remove:
+-- .git
+-- .env.local
+-- node_modules
+-- .next
+-
+-Never place a real OpenAI key in .env.example or GitHub.
++Suggested commit message:
++Grace Before Hustle V7.5.0 mobile foundation repair
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/components/AppNav.js gbh75_release/app/components/AppNav.js
+--- gbh75_work/app/components/AppNav.js	2026-08-02 04:30:35.000000000 +0000
++++ gbh75_release/app/components/AppNav.js	2026-08-03 04:39:47.371576103 +0000
+@@ -1,39 +1,32 @@
+ "use client";
+ 
+ import Link from "next/link";
+-import { useMemo } from "react";
+ import { usePathname } from "next/navigation";
+-import useLifeModules from "./useLifeModules";
+-import { visibleLifestyleModules } from "../lib/modules";
+ 
+-const iconText = {
+-  chart: "↗", dumbbell: "◫", utensils: "♨", book: "▤", users: "◎", camera: "▣",
+-  plane: "✈", dollar: "$", leaf: "◇", folder: "▱", heart: "♡", home: "⌂", target: "◎",
+-};
++const items = [
++  { href: "/dashboard", label: "Home", icon: "⌂" },
++  { href: "/faith", label: "Faith", icon: "✝" },
++  { href: "/routines", label: "Routines", icon: "◷" },
++  { href: "/grace-ai", label: "Grace AI", icon: "✦" },
++  { href: "/settings", label: "Builder", icon: "⚙" },
++];
+ 
+ export default function AppNav() {
+   const pathname = usePathname();
+-  const { modules } = useLifeModules();
+-  const items = useMemo(() => {
+-    const optional = visibleLifestyleModules(modules).slice(0, 2);
+-    return [
+-      ["/dashboard", "Home", "⌂"],
+-      ["/faith", "Faith", "✝"],
+-      ["/routines", "Routine", "◷"],
+-      ...optional.map((module) => [module.href, module.label.replace(" HQ", ""), iconText[module.icon] || "♡"]),
+-      ["/grace-ai", "Grace AI", "✦"],
+-      ["/settings", "Builder", "⚙"],
+-    ];
+-  }, [modules]);
+ 
+   return (
+-    <nav className="appNav" aria-label="App navigation">
+-      {items.map(([href, label, icon]) => (
+-        <Link href={href} key={`${href}-${label}`} className={pathname === href ? "active" : ""}>
+-          <span aria-hidden="true">{icon}</span>
+-          <small>{label}</small>
+-        </Link>
+-      ))}
++    <nav className="appNav" aria-label="Mobile app navigation" data-gbh-shell="7.5">
++      {items.map((item) => {
++        const active = item.href === "/dashboard"
++          ? pathname === "/" || pathname === "/dashboard"
++          : pathname === item.href || pathname.startsWith(`${item.href}/`);
++        return (
++          <Link href={item.href} key={item.href} className={active ? "active" : ""} aria-current={active ? "page" : undefined}>
++            <span aria-hidden="true">{item.icon}</span>
++            <small>{item.label}</small>
++          </Link>
++        );
++      })}
+     </nav>
+   );
+ }
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/components/DashboardHome.js gbh75_release/app/components/DashboardHome.js
+--- gbh75_work/app/components/DashboardHome.js	2026-08-02 21:34:00.000000000 +0000
++++ gbh75_release/app/components/DashboardHome.js	2026-08-03 04:39:47.371576103 +0000
+@@ -430,7 +430,7 @@
+   const profileInitial = profile.preferredName?.trim()?.[0]?.toUpperCase() || "G";
+ 
+   return (
+-    <div className={styles.appShell}>
++    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.0">
+       <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}>
+         <div className={styles.brandBlock}>
+           <Image src="/grace-mark.png" width={92} height={92} alt="" className={styles.brandMark} priority />
+@@ -465,7 +465,7 @@
+ 
+       <div className={styles.mainColumn}>
+         <header className={styles.topbar}>
+-          <button type="button" className={styles.iconButton} aria-label="Open menu" onClick={() => setMenuOpen(true)}><Icon name="menu" size={25} /></button>
++          <button type="button" className={styles.iconButton} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((current) => !current)}><Icon name="menu" size={25} /></button>
+           <Link href="/dashboard" className={styles.mobileBrand} aria-label="Grace Before Hustle dashboard">
+             <Image src="/grace-mark.png" width={38} height={38} alt="" />
+             <span>Grace Before <em>Hustle</em></span>
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/components/DashboardHome.module.css gbh75_release/app/components/DashboardHome.module.css
+--- gbh75_work/app/components/DashboardHome.module.css	2026-08-02 21:35:47.000000000 +0000
++++ gbh75_release/app/components/DashboardHome.module.css	2026-08-03 04:39:47.371576103 +0000
+@@ -1190,3 +1190,23 @@
+   .reorderControls { grid-column: 1 / 3; grid-row: 3; }
+   .deleteTaskButton { grid-column: 4; grid-row: 3; }
+ }
++
++
++/* V7.5.0 — dashboard mobile header hardening */
++@media (max-width: 620px) {
++  .appShell { width: 100%; max-width: 100vw; overflow-x: clip; }
++  .sidebar { width: min(86vw, 320px); }
++  .topbar {
++    width: 100%;
++    grid-template-columns: 40px minmax(0, 1fr) auto;
++    gap: 6px;
++    border-bottom-color: color-mix(in srgb, var(--ink) 10%, transparent);
++  }
++  .mobileBrand { min-width: 0; overflow: hidden; }
++  .mobileBrand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++  .topActions { justify-self: end; min-width: 0; }
++  .topActions > * { flex: 0 0 auto; }
++  .dashboard { width: 100%; max-width: 100vw; padding-bottom: 104px; }
++  .heroGrid, .primaryGrid, .leftStack, .routineCard, .focusSection, .quickSection { width: 100%; max-width: 100%; }
++  .dateCard, .progressCard, .aiCard, .routineCard, .focusSection, .quickSection, .quoteBar { min-width: 0; }
++}
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/error.js gbh75_release/app/error.js
+--- gbh75_work/app/error.js	2026-08-02 04:31:47.000000000 +0000
++++ gbh75_release/app/error.js	2026-08-03 04:39:47.371576103 +0000
+@@ -1,23 +1,41 @@
+ "use client";
+ 
+-import { useEffect } from "react";
++import { useEffect, useState } from "react";
+ import Link from "next/link";
+ 
+ export default function ErrorPage({ error, reset }) {
++  const [recovering, setRecovering] = useState(true);
++
+   useEffect(() => {
+     console.error("Grace Before Hustle route error", error);
+-  }, [error]);
++    const retryKey = `gbh-route-retry-${error?.digest || "unknown"}`;
++    try {
++      if (window.sessionStorage.getItem(retryKey) !== "1") {
++        window.sessionStorage.setItem(retryKey, "1");
++        const timer = window.setTimeout(() => reset(), 250);
++        return () => window.clearTimeout(timer);
++      }
++    } catch {}
++    setRecovering(false);
++    return undefined;
++  }, [error, reset]);
+ 
+   return (
+     <main className="errorPage">
+-      <section className="errorCard">
+-        <p className="eyebrow">An intentional pause</p>
+-        <h1>This page needs a fresh start.</h1>
+-        <p>Your saved information is still on this device. Try the page again, or return to the dashboard.</p>
+-        <div className="errorActions">
+-          <button className="button gold" type="button" onClick={reset}>Try again</button>
+-          <Link className="button" href="/dashboard">Return to Dashboard</Link>
+-        </div>
++      <section className="errorCard" aria-live="polite">
++        <p className="eyebrow">{recovering ? "Restoring your page" : "Your information is protected"}</p>
++        <h1>{recovering ? "One moment…" : "We couldn’t finish loading this page."}</h1>
++        <p>
++          {recovering
++            ? "Grace Before Hustle is trying the page again automatically."
++            : "Your locally saved information remains on this device. Try once more or return to the dashboard."}
++        </p>
++        {!recovering && (
++          <div className="errorActions">
++            <button className="button gold" type="button" onClick={reset}>Try again</button>
++            <Link className="button" href="/dashboard">Return to Dashboard</Link>
++          </div>
++        )}
+       </section>
+     </main>
+   );
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/global-error.js gbh75_release/app/global-error.js
+--- gbh75_work/app/global-error.js	2026-08-02 00:30:48.000000000 +0000
++++ gbh75_release/app/global-error.js	2026-08-03 04:39:47.371576103 +0000
+@@ -7,8 +7,8 @@
+         <main className="errorPage">
+           <section className="errorCard">
+             <p className="eyebrow">Grace Before Hustle</p>
+-            <h1>The app needs a quick refresh.</h1>
+-            <p>Try again. Your locally saved routines and settings should remain available.</p>
++            <h1>Let’s restore your page.</h1>
++            <p>Your locally saved routines and settings should remain available.</p>
+             <div className="errorActions">
+               <button className="button gold" type="button" onClick={reset}>Try again</button>
+             </div>
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/globals.css gbh75_release/app/globals.css
+--- gbh75_work/app/globals.css	2026-08-02 21:35:47.000000000 +0000
++++ gbh75_release/app/globals.css	2026-08-03 04:39:47.371576103 +0000
+@@ -1833,3 +1833,45 @@
+   .globalToast { right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); left: 12px; }
+ }
+ .themePreviewButton { display: inline-flex; align-items: center; justify-content: center; width: fit-content; padding: 10px 16px; border-radius: 999px; background: var(--preview-accent); color: var(--preview-sidebar); font-weight: 800; }
++
++
++/* V7.5.0 — stable mobile shell and release verification */
++html, body { max-width: 100%; overflow-x: clip; }
++.releaseStamp {
++  display: flex;
++  flex-wrap: wrap;
++  justify-content: center;
++  align-items: center;
++  gap: 8px 12px;
++  margin: 28px auto 4px;
++  padding: 14px 18px;
++  color: var(--muted);
++  font-size: .72rem;
++  text-align: center;
++}
++.releaseStamp span { font-family: var(--serif); color: var(--heading); }
++.releaseStamp strong { color: var(--gold-deep); }
++.releaseStamp small { font-size: .68rem; }
++
++@media (max-width: 620px) {
++  .pageWrap { width: 100%; padding: 28px 14px 112px; }
++  .appNav {
++    grid-template-columns: repeat(5, minmax(0, 1fr));
++    overflow: hidden;
++    grid-auto-flow: initial;
++    grid-auto-columns: initial;
++    min-height: 68px;
++  }
++  .appNav a { min-width: 0; min-height: 52px; align-content: center; border-radius: 12px; }
++  .appNav small { max-width: none; font-size: .5rem; overflow: visible; text-overflow: clip; }
++  .brandHeader { width: 100%; }
++  .brandIdentity { min-width: 0; }
++  .brandWords { min-width: 0; }
++  .brandWords > span, .brandWords > small { white-space: nowrap; }
++  .focusHubWrap, .routineEditor, .settingsCard, .moduleCard { min-width: 0; }
++  .focusHubGrid { grid-template-columns: minmax(0, 1fr); }
++  .focusHubStep { min-width: 0; }
++  .focusHubStep input { min-width: 0; }
++  .editorSection { overflow: hidden; }
++  .releaseStamp { padding-bottom: 4px; }
++}
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/lib/version.js gbh75_release/app/lib/version.js
+--- gbh75_work/app/lib/version.js	1970-01-01 00:00:00.000000000 +0000
++++ gbh75_release/app/lib/version.js	2026-08-03 04:39:47.371576103 +0000
+@@ -0,0 +1,3 @@
++export const APP_VERSION = "7.5.0";
++export const RELEASE_NAME = "Mobile Foundation Repair";
++export const RELEASE_DATE = "2026-08-03";
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/routines/page.js gbh75_release/app/routines/page.js
+--- gbh75_work/app/routines/page.js	2026-08-02 21:34:45.000000000 +0000
++++ gbh75_release/app/routines/page.js	2026-08-03 04:40:46.819577262 +0000
+@@ -273,6 +273,7 @@
+                     <div
+                       className={`routineTaskEditorRow ${isComplete ? "taskComplete" : ""} ${dragging?.blockId === block.id && dragging?.index === index ? "dragging" : ""}`}
+                       key={task.id}
++                      data-routine-drop={`${block.id}:${index}`}
+                       draggable
+                       onDragStart={(event) => {
+                         setDragging({ blockId: block.id, index });
+@@ -287,7 +288,37 @@
+                       }}
+                       onDragEnd={() => setDragging(null)}
+                     >
+-                      <button type="button" className="taskDragHandle" onClick={() => setToast("Drag this handle on desktop, or use the arrow buttons on mobile.")} aria-label={`Drag ${taskText(task)} to reorder`} title="Drag to reorder"><span>⋮⋮</span></button>
++                      <button
++                        type="button"
++                        className="taskDragHandle"
++                        aria-label={`Drag ${taskText(task)} to reorder`}
++                        title="Drag to reorder"
++                        onClick={() => setToast("Drag this handle to reorder. The arrow buttons are also available.")}
++                        onPointerDown={(event) => {
++                          if (event.pointerType === "mouse") return;
++                          event.preventDefault();
++                          event.currentTarget.setPointerCapture(event.pointerId);
++                          setDragging({ blockId: block.id, index, pointerId: event.pointerId });
++                        }}
++                        onPointerMove={(event) => {
++                          if (dragging?.pointerId !== event.pointerId || dragging?.blockId !== block.id) return;
++                          const target = document.elementFromPoint(event.clientX, event.clientY)?.closest?.("[data-routine-drop]");
++                          const value = target?.getAttribute("data-routine-drop") || "";
++                          const [targetBlockId, targetIndexValue] = value.split(":");
++                          const targetIndex = Number(targetIndexValue);
++                          if (targetBlockId !== block.id || !Number.isInteger(targetIndex) || targetIndex === dragging.index) return;
++                          moveTaskTo(block.id, dragging.index, targetIndex);
++                          setDragging({ blockId: block.id, index: targetIndex, pointerId: event.pointerId });
++                        }}
++                        onPointerUp={(event) => {
++                          if (dragging?.pointerId === event.pointerId) {
++                            try { event.currentTarget.releasePointerCapture(event.pointerId); } catch {}
++                            setDragging(null);
++                            setToast("Task order saved.");
++                          }
++                        }}
++                        onPointerCancel={() => setDragging(null)}
++                      ><span>⋮⋮</span></button>
+                       <button type="button" className={`taskCompleteButton ${isComplete ? "complete" : ""}`} onClick={() => toggleTask(block, task, index)} aria-pressed={isComplete} aria-label={isComplete ? `Mark ${taskText(task)} incomplete` : `Complete ${taskText(task)}`}>
+                         {isComplete ? <Icon name="check" size={16} /> : null}
+                       </button>
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/settings/page.js gbh75_release/app/settings/page.js
+--- gbh75_work/app/settings/page.js	2026-08-02 21:32:06.000000000 +0000
++++ gbh75_release/app/settings/page.js	2026-08-03 04:39:47.371576103 +0000
+@@ -7,6 +7,7 @@
+ import LifeModuleBuilder from "../components/LifeModuleBuilder";
+ import { readJSON, writeJSON } from "../lib/storage";
+ import { graceStages } from "../lib/defaults";
++import { APP_VERSION, RELEASE_NAME } from "../lib/version";
+ import { useTheme } from "../components/ThemeProvider";
+ 
+ const colorFields = [
+@@ -308,6 +309,12 @@
+             It is a personal growth guide—not a competition.
+           </p>
+         </section>
++
++        <footer className="releaseStamp" data-gbh-version={APP_VERSION}>
++          <span>Grace Before Hustle</span>
++          <strong>Version {APP_VERSION}</strong>
++          <small>{RELEASE_NAME}</small>
++        </footer>
+       </div>
+       <AppNav />
+     </main>
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/docs/GBH-V7.5.0.patch gbh75_release/docs/GBH-V7.5.0.patch
+--- gbh75_work/docs/GBH-V7.5.0.patch	1970-01-01 00:00:00.000000000 +0000
++++ gbh75_release/docs/GBH-V7.5.0.patch	2026-08-03 04:41:00.775577534 +0000
+@@ -0,0 +1,521 @@
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/GBH-VERSION.txt gbh75_release/GBH-VERSION.txt
++--- gbh75_work/GBH-VERSION.txt	1970-01-01 00:00:00.000000000 +0000
+++++ gbh75_release/GBH-VERSION.txt	2026-08-03 04:39:47.371576103 +0000
++@@ -0,0 +1,6 @@
+++GRACE BEFORE HUSTLE
+++Version: 7.5.0
+++Release: Mobile Foundation Repair
+++Date: 2026-08-03
+++
+++This file intentionally changes with every release so GitHub Desktop can verify that a new package was installed.
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/INSTALL-INTO-GITHUB-V7.5.bat gbh75_release/INSTALL-INTO-GITHUB-V7.5.bat
++--- gbh75_work/INSTALL-INTO-GITHUB-V7.5.bat	1970-01-01 00:00:00.000000000 +0000
+++++ gbh75_release/INSTALL-INTO-GITHUB-V7.5.bat	2026-08-03 04:40:09.599576536 +0000
++@@ -0,0 +1,94 @@
+++@echo off
+++setlocal EnableExtensions
+++set "SOURCE=%~dp0"
+++set "DEST=%USERPROFILE%\OneDrive\Documents\GitHub\grace-before-hustle"
+++set "BACKUP=%USERPROFILE%\OneDrive\Documents\GBH-Backups\before-v7.5.0"
+++
+++if not exist "%DEST%\package.json" (
+++  set "DEST=%USERPROFILE%\Documents\GitHub\grace-before-hustle"
+++  set "BACKUP=%USERPROFILE%\Documents\GBH-Backups\before-v7.5.0"
+++)
+++
+++if not exist "%DEST%\package.json" (
+++  echo.
+++  echo The GitHub-connected Grace Before Hustle folder was not found.
+++  echo Open GitHub Desktop, choose Repository then Show in Explorer,
+++  echo and confirm the project is named grace-before-hustle.
+++  echo.
+++  pause
+++  exit /b 1
+++)
+++
+++if not exist "%SOURCE%GBH-VERSION.txt" (
+++  echo.
+++  echo This release is incomplete because GBH-VERSION.txt is missing.
+++  echo Download and extract the V7.5.0 ZIP again.
+++  echo.
+++  pause
+++  exit /b 1
+++)
+++
+++echo.
+++echo Grace Before Hustle V7.5.0
+++echo Installing into:
+++echo %DEST%
+++echo.
+++echo Creating a safety backup at:
+++echo %BACKUP%
+++
+++if not exist "%BACKUP%" mkdir "%BACKUP%" >nul 2>&1
+++for %%D in (app public docs scripts) do (
+++  if exist "%DEST%\%%D" robocopy "%DEST%\%%D" "%BACKUP%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+++)
+++for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
+++  if exist "%DEST%\%%F" copy /Y "%DEST%\%%F" "%BACKUP%\%%F" >nul
+++)
+++
+++echo Replacing application source...
+++for %%D in (app public docs scripts) do (
+++  robocopy "%SOURCE%%%D" "%DEST%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+++  if errorlevel 8 goto :copyerror
+++)
+++
+++for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
+++  if exist "%SOURCE%%%F" copy /Y "%SOURCE%%%F" "%DEST%\%%F" >nul
+++)
+++
+++if not exist "%DEST%\GBH-VERSION.txt" goto :copyerror
+++findstr /C:"Version: 7.5.0" "%DEST%\GBH-VERSION.txt" >nul
+++if errorlevel 1 goto :copyerror
+++
+++echo.
+++echo V7.5.0 was copied successfully.
+++echo Your .git folder, .env.local, node_modules, and .next were preserved.
+++echo.
+++echo Git should show changed files below:
+++where git >nul 2>&1
+++if errorlevel 1 (
+++  echo Git command was not found here. Open GitHub Desktop to view the changes.
+++) else (
+++  git -C "%DEST%" status --short
+++  echo.
+++  git -C "%DEST%" status -sb
+++)
+++
+++echo.
+++echo Next steps:
+++echo 1. Open GitHub Desktop.
+++echo 2. Commit: Grace Before Hustle V7.5.0 mobile foundation repair
+++echo 3. Push origin.
+++echo 4. Confirm the Vercel deployment becomes Ready.
+++echo 5. Open My Life Builder and confirm Version 7.5.0 appears at the bottom.
+++echo.
+++pause
+++exit /b 0
+++
+++:copyerror
+++echo.
+++echo Windows could not finish installing V7.5.0.
+++echo The safety backup remains at:
+++echo %BACKUP%
+++echo Send a screenshot of this window before trying again.
+++echo.
+++pause
+++exit /b 1
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/README.md gbh75_release/README.md
++--- gbh75_work/README.md	2026-08-02 21:35:11.000000000 +0000
+++++ gbh75_release/README.md	2026-08-03 04:39:47.371576103 +0000
++@@ -1,40 +1,33 @@
++-# Grace Before Hustle V7.4.6
+++# Grace Before Hustle V7.5.0
++ 
++-A faith-first, customizable life-management web application built with Next.js.
+++A faith-first, customizable life-management website built with Next.js.
++ 
++-## Current stable foundation
+++## V7.5.0 focus
++ 
++-- Responsive dashboard
++-- Daily Scripture and Faith HQ
++-- Editable morning, afternoon, evening, and custom routines
++-- Shared task completion across Dashboard, Routine Builder, and Daily Grace List
++-- Task favorites, icons, reordering, editing, deletion, and automatic saving
++-- Search and notification center
++-- Grace AI OpenAI route foundation
++-- Custom themes and life modules
++-- Trading, Fitness, Meals, Homeschool, Family, Creator, Travel, Finance, Purpose, Resources, and custom-module routes
+++- Clean mobile dashboard header: logo, menu, search, notifications, and favorites only
+++- No legacy rank, points, streak, or duplicate mobile branding in the active source
+++- Stable five-item mobile navigation
+++- Routine task completion, favorites, icon selection, editing, reordering, and deletion
+++- Automatic local saving for routines and module edits
+++- Guarded automatic page recovery before showing an error fallback
+++- Working dashboard cards and module routes
+++- A visible version stamp in My Life Builder for deployment verification
++ 
++ ## Install into the GitHub-connected project
++ 
++-On Windows, extract the release and double-click:
+++Extract the ZIP and double-click `INSTALL-INTO-GITHUB-V7.5.bat`. The installer makes a safety backup of the current source folders, fully replaces the application source, and prints `git status` so you can confirm GitHub detects the update.
++ 
++-```text
++-INSTALL-INTO-GITHUB.bat
++-```
++-
++-The installer mirrors `app`, `public`, `docs`, and `scripts` into the existing repository so obsolete files cannot remain. It preserves the Git repository, local environment file, dependencies, and build cache.
++-
++-## Verify
+++## Verify locally
++ 
++ ```text
++ npm.cmd install
++-npm.cmd run audit
+++npm.cmd run verify
++ npm.cmd run build
++ npm.cmd run dev
++ ```
++ 
++ Open `http://localhost:3000`.
++ 
++-## Environment
+++## OpenAI environment
++ 
++ Copy `.env.example` to `.env.local` and place the real server-only OpenAI key in `.env.local`. Never commit `.env.local`.
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/START-HERE.txt gbh75_release/START-HERE.txt
++--- gbh75_work/START-HERE.txt	2026-08-02 21:35:11.000000000 +0000
+++++ gbh75_release/START-HERE.txt	2026-08-03 04:39:47.371576103 +0000
++@@ -1,31 +1,12 @@
++-GRACE BEFORE HUSTLE V7.4.6 — MOBILE FOUNDATION AUDIT
+++GRACE BEFORE HUSTLE V7.5.0 — MOBILE FOUNDATION REPAIR
++ 
++-RECOMMENDED INSTALLATION
+++1. Extract this ZIP.
+++2. Double-click INSTALL-INTO-GITHUB-V7.5.bat.
+++3. The installer backs up and replaces the source in Documents\GitHub\grace-before-hustle.
+++4. Confirm the installer ends by showing Git changes.
+++5. Open GitHub Desktop, commit, and push.
+++6. In Vercel, confirm the new deployment is Ready.
+++7. Open My Life Builder and look for Version 7.5.0 to confirm the live site updated.
++ 
++-1. Stop the local website with Ctrl + C.
++-2. Extract this ZIP.
++-3. Double-click INSTALL-INTO-GITHUB.bat.
++-4. Open the GitHub-connected grace-before-hustle folder in VS Code.
++-5. Run:
++-
++-   npm.cmd install
++-   npm.cmd run audit
++-   npm.cmd run build
++-   npm.cmd run dev
++-
++-6. Test http://localhost:3000/dashboard and http://localhost:3000/routines.
++-7. Commit in GitHub Desktop only after the local tests pass.
++-
++-WHY THE INSTALLER MATTERS
++-
++-The installer mirrors the app folder. This removes obsolete pages and wrappers that ordinary copy-and-replace can leave in the GitHub repository.
++-
++-SAFE FILES
++-
++-The installer does not remove:
++-- .git
++-- .env.local
++-- node_modules
++-- .next
++-
++-Never place a real OpenAI key in .env.example or GitHub.
+++Suggested commit message:
+++Grace Before Hustle V7.5.0 mobile foundation repair
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/components/AppNav.js gbh75_release/app/components/AppNav.js
++--- gbh75_work/app/components/AppNav.js	2026-08-02 04:30:35.000000000 +0000
+++++ gbh75_release/app/components/AppNav.js	2026-08-03 04:39:47.371576103 +0000
++@@ -1,39 +1,32 @@
++ "use client";
++ 
++ import Link from "next/link";
++-import { useMemo } from "react";
++ import { usePathname } from "next/navigation";
++-import useLifeModules from "./useLifeModules";
++-import { visibleLifestyleModules } from "../lib/modules";
++ 
++-const iconText = {
++-  chart: "↗", dumbbell: "◫", utensils: "♨", book: "▤", users: "◎", camera: "▣",
++-  plane: "✈", dollar: "$", leaf: "◇", folder: "▱", heart: "♡", home: "⌂", target: "◎",
++-};
+++const items = [
+++  { href: "/dashboard", label: "Home", icon: "⌂" },
+++  { href: "/faith", label: "Faith", icon: "✝" },
+++  { href: "/routines", label: "Routines", icon: "◷" },
+++  { href: "/grace-ai", label: "Grace AI", icon: "✦" },
+++  { href: "/settings", label: "Builder", icon: "⚙" },
+++];
++ 
++ export default function AppNav() {
++   const pathname = usePathname();
++-  const { modules } = useLifeModules();
++-  const items = useMemo(() => {
++-    const optional = visibleLifestyleModules(modules).slice(0, 2);
++-    return [
++-      ["/dashboard", "Home", "⌂"],
++-      ["/faith", "Faith", "✝"],
++-      ["/routines", "Routine", "◷"],
++-      ...optional.map((module) => [module.href, module.label.replace(" HQ", ""), iconText[module.icon] || "♡"]),
++-      ["/grace-ai", "Grace AI", "✦"],
++-      ["/settings", "Builder", "⚙"],
++-    ];
++-  }, [modules]);
++ 
++   return (
++-    <nav className="appNav" aria-label="App navigation">
++-      {items.map(([href, label, icon]) => (
++-        <Link href={href} key={`${href}-${label}`} className={pathname === href ? "active" : ""}>
++-          <span aria-hidden="true">{icon}</span>
++-          <small>{label}</small>
++-        </Link>
++-      ))}
+++    <nav className="appNav" aria-label="Mobile app navigation" data-gbh-shell="7.5">
+++      {items.map((item) => {
+++        const active = item.href === "/dashboard"
+++          ? pathname === "/" || pathname === "/dashboard"
+++          : pathname === item.href || pathname.startsWith(`${item.href}/`);
+++        return (
+++          <Link href={item.href} key={item.href} className={active ? "active" : ""} aria-current={active ? "page" : undefined}>
+++            <span aria-hidden="true">{item.icon}</span>
+++            <small>{item.label}</small>
+++          </Link>
+++        );
+++      })}
++     </nav>
++   );
++ }
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/components/DashboardHome.js gbh75_release/app/components/DashboardHome.js
++--- gbh75_work/app/components/DashboardHome.js	2026-08-02 21:34:00.000000000 +0000
+++++ gbh75_release/app/components/DashboardHome.js	2026-08-03 04:39:47.371576103 +0000
++@@ -430,7 +430,7 @@
++   const profileInitial = profile.preferredName?.trim()?.[0]?.toUpperCase() || "G";
++ 
++   return (
++-    <div className={styles.appShell}>
+++    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.0">
++       <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}>
++         <div className={styles.brandBlock}>
++           <Image src="/grace-mark.png" width={92} height={92} alt="" className={styles.brandMark} priority />
++@@ -465,7 +465,7 @@
++ 
++       <div className={styles.mainColumn}>
++         <header className={styles.topbar}>
++-          <button type="button" className={styles.iconButton} aria-label="Open menu" onClick={() => setMenuOpen(true)}><Icon name="menu" size={25} /></button>
+++          <button type="button" className={styles.iconButton} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((current) => !current)}><Icon name="menu" size={25} /></button>
++           <Link href="/dashboard" className={styles.mobileBrand} aria-label="Grace Before Hustle dashboard">
++             <Image src="/grace-mark.png" width={38} height={38} alt="" />
++             <span>Grace Before <em>Hustle</em></span>
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/components/DashboardHome.module.css gbh75_release/app/components/DashboardHome.module.css
++--- gbh75_work/app/components/DashboardHome.module.css	2026-08-02 21:35:47.000000000 +0000
+++++ gbh75_release/app/components/DashboardHome.module.css	2026-08-03 04:39:47.371576103 +0000
++@@ -1190,3 +1190,23 @@
++   .reorderControls { grid-column: 1 / 3; grid-row: 3; }
++   .deleteTaskButton { grid-column: 4; grid-row: 3; }
++ }
+++
+++
+++/* V7.5.0 — dashboard mobile header hardening */
+++@media (max-width: 620px) {
+++  .appShell { width: 100%; max-width: 100vw; overflow-x: clip; }
+++  .sidebar { width: min(86vw, 320px); }
+++  .topbar {
+++    width: 100%;
+++    grid-template-columns: 40px minmax(0, 1fr) auto;
+++    gap: 6px;
+++    border-bottom-color: color-mix(in srgb, var(--ink) 10%, transparent);
+++  }
+++  .mobileBrand { min-width: 0; overflow: hidden; }
+++  .mobileBrand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+++  .topActions { justify-self: end; min-width: 0; }
+++  .topActions > * { flex: 0 0 auto; }
+++  .dashboard { width: 100%; max-width: 100vw; padding-bottom: 104px; }
+++  .heroGrid, .primaryGrid, .leftStack, .routineCard, .focusSection, .quickSection { width: 100%; max-width: 100%; }
+++  .dateCard, .progressCard, .aiCard, .routineCard, .focusSection, .quickSection, .quoteBar { min-width: 0; }
+++}
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/error.js gbh75_release/app/error.js
++--- gbh75_work/app/error.js	2026-08-02 04:31:47.000000000 +0000
+++++ gbh75_release/app/error.js	2026-08-03 04:39:47.371576103 +0000
++@@ -1,23 +1,41 @@
++ "use client";
++ 
++-import { useEffect } from "react";
+++import { useEffect, useState } from "react";
++ import Link from "next/link";
++ 
++ export default function ErrorPage({ error, reset }) {
+++  const [recovering, setRecovering] = useState(true);
+++
++   useEffect(() => {
++     console.error("Grace Before Hustle route error", error);
++-  }, [error]);
+++    const retryKey = `gbh-route-retry-${error?.digest || "unknown"}`;
+++    try {
+++      if (window.sessionStorage.getItem(retryKey) !== "1") {
+++        window.sessionStorage.setItem(retryKey, "1");
+++        const timer = window.setTimeout(() => reset(), 250);
+++        return () => window.clearTimeout(timer);
+++      }
+++    } catch {}
+++    setRecovering(false);
+++    return undefined;
+++  }, [error, reset]);
++ 
++   return (
++     <main className="errorPage">
++-      <section className="errorCard">
++-        <p className="eyebrow">An intentional pause</p>
++-        <h1>This page needs a fresh start.</h1>
++-        <p>Your saved information is still on this device. Try the page again, or return to the dashboard.</p>
++-        <div className="errorActions">
++-          <button className="button gold" type="button" onClick={reset}>Try again</button>
++-          <Link className="button" href="/dashboard">Return to Dashboard</Link>
++-        </div>
+++      <section className="errorCard" aria-live="polite">
+++        <p className="eyebrow">{recovering ? "Restoring your page" : "Your information is protected"}</p>
+++        <h1>{recovering ? "One moment…" : "We couldn’t finish loading this page."}</h1>
+++        <p>
+++          {recovering
+++            ? "Grace Before Hustle is trying the page again automatically."
+++            : "Your locally saved information remains on this device. Try once more or return to the dashboard."}
+++        </p>
+++        {!recovering && (
+++          <div className="errorActions">
+++            <button className="button gold" type="button" onClick={reset}>Try again</button>
+++            <Link className="button" href="/dashboard">Return to Dashboard</Link>
+++          </div>
+++        )}
++       </section>
++     </main>
++   );
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/global-error.js gbh75_release/app/global-error.js
++--- gbh75_work/app/global-error.js	2026-08-02 00:30:48.000000000 +0000
+++++ gbh75_release/app/global-error.js	2026-08-03 04:39:47.371576103 +0000
++@@ -7,8 +7,8 @@
++         <main className="errorPage">
++           <section className="errorCard">
++             <p className="eyebrow">Grace Before Hustle</p>
++-            <h1>The app needs a quick refresh.</h1>
++-            <p>Try again. Your locally saved routines and settings should remain available.</p>
+++            <h1>Let’s restore your page.</h1>
+++            <p>Your locally saved routines and settings should remain available.</p>
++             <div className="errorActions">
++               <button className="button gold" type="button" onClick={reset}>Try again</button>
++             </div>
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/globals.css gbh75_release/app/globals.css
++--- gbh75_work/app/globals.css	2026-08-02 21:35:47.000000000 +0000
+++++ gbh75_release/app/globals.css	2026-08-03 04:39:47.371576103 +0000
++@@ -1833,3 +1833,45 @@
++   .globalToast { right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); left: 12px; }
++ }
++ .themePreviewButton { display: inline-flex; align-items: center; justify-content: center; width: fit-content; padding: 10px 16px; border-radius: 999px; background: var(--preview-accent); color: var(--preview-sidebar); font-weight: 800; }
+++
+++
+++/* V7.5.0 — stable mobile shell and release verification */
+++html, body { max-width: 100%; overflow-x: clip; }
+++.releaseStamp {
+++  display: flex;
+++  flex-wrap: wrap;
+++  justify-content: center;
+++  align-items: center;
+++  gap: 8px 12px;
+++  margin: 28px auto 4px;
+++  padding: 14px 18px;
+++  color: var(--muted);
+++  font-size: .72rem;
+++  text-align: center;
+++}
+++.releaseStamp span { font-family: var(--serif); color: var(--heading); }
+++.releaseStamp strong { color: var(--gold-deep); }
+++.releaseStamp small { font-size: .68rem; }
+++
+++@media (max-width: 620px) {
+++  .pageWrap { width: 100%; padding: 28px 14px 112px; }
+++  .appNav {
+++    grid-template-columns: repeat(5, minmax(0, 1fr));
+++    overflow: hidden;
+++    grid-auto-flow: initial;
+++    grid-auto-columns: initial;
+++    min-height: 68px;
+++  }
+++  .appNav a { min-width: 0; min-height: 52px; align-content: center; border-radius: 12px; }
+++  .appNav small { max-width: none; font-size: .5rem; overflow: visible; text-overflow: clip; }
+++  .brandHeader { width: 100%; }
+++  .brandIdentity { min-width: 0; }
+++  .brandWords { min-width: 0; }
+++  .brandWords > span, .brandWords > small { white-space: nowrap; }
+++  .focusHubWrap, .routineEditor, .settingsCard, .moduleCard { min-width: 0; }
+++  .focusHubGrid { grid-template-columns: minmax(0, 1fr); }
+++  .focusHubStep { min-width: 0; }
+++  .focusHubStep input { min-width: 0; }
+++  .editorSection { overflow: hidden; }
+++  .releaseStamp { padding-bottom: 4px; }
+++}
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/lib/version.js gbh75_release/app/lib/version.js
++--- gbh75_work/app/lib/version.js	1970-01-01 00:00:00.000000000 +0000
+++++ gbh75_release/app/lib/version.js	2026-08-03 04:39:47.371576103 +0000
++@@ -0,0 +1,3 @@
+++export const APP_VERSION = "7.5.0";
+++export const RELEASE_NAME = "Mobile Foundation Repair";
+++export const RELEASE_DATE = "2026-08-03";
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/routines/page.js gbh75_release/app/routines/page.js
++--- gbh75_work/app/routines/page.js	2026-08-02 21:34:45.000000000 +0000
+++++ gbh75_release/app/routines/page.js	2026-08-03 04:40:46.819577262 +0000
++@@ -273,6 +273,7 @@
++                     <div
++                       className={`routineTaskEditorRow ${isComplete ? "taskComplete" : ""} ${dragging?.blockId === block.id && dragging?.index === index ? "dragging" : ""}`}
++                       key={task.id}
+++                      data-routine-drop={`${block.id}:${index}`}
++                       draggable
++                       onDragStart={(event) => {
++                         setDragging({ blockId: block.id, index });
++@@ -287,7 +288,37 @@
++                       }}
++                       onDragEnd={() => setDragging(null)}
++                     >
++-                      <button type="button" className="taskDragHandle" onClick={() => setToast("Drag this handle on desktop, or use the arrow buttons on mobile.")} aria-label={`Drag ${taskText(task)} to reorder`} title="Drag to reorder"><span>⋮⋮</span></button>
+++                      <button
+++                        type="button"
+++                        className="taskDragHandle"
+++                        aria-label={`Drag ${taskText(task)} to reorder`}
+++                        title="Drag to reorder"
+++                        onClick={() => setToast("Drag this handle to reorder. The arrow buttons are also available.")}
+++                        onPointerDown={(event) => {
+++                          if (event.pointerType === "mouse") return;
+++                          event.preventDefault();
+++                          event.currentTarget.setPointerCapture(event.pointerId);
+++                          setDragging({ blockId: block.id, index, pointerId: event.pointerId });
+++                        }}
+++                        onPointerMove={(event) => {
+++                          if (dragging?.pointerId !== event.pointerId || dragging?.blockId !== block.id) return;
+++                          const target = document.elementFromPoint(event.clientX, event.clientY)?.closest?.("[data-routine-drop]");
+++                          const value = target?.getAttribute("data-routine-drop") || "";
+++                          const [targetBlockId, targetIndexValue] = value.split(":");
+++                          const targetIndex = Number(targetIndexValue);
+++                          if (targetBlockId !== block.id || !Number.isInteger(targetIndex) || targetIndex === dragging.index) return;
+++                          moveTaskTo(block.id, dragging.index, targetIndex);
+++                          setDragging({ blockId: block.id, index: targetIndex, pointerId: event.pointerId });
+++                        }}
+++                        onPointerUp={(event) => {
+++                          if (dragging?.pointerId === event.pointerId) {
+++                            try { event.currentTarget.releasePointerCapture(event.pointerId); } catch {}
+++                            setDragging(null);
+++                            setToast("Task order saved.");
+++                          }
+++                        }}
+++                        onPointerCancel={() => setDragging(null)}
+++                      ><span>⋮⋮</span></button>
++                       <button type="button" className={`taskCompleteButton ${isComplete ? "complete" : ""}`} onClick={() => toggleTask(block, task, index)} aria-pressed={isComplete} aria-label={isComplete ? `Mark ${taskText(task)} incomplete` : `Complete ${taskText(task)}`}>
++                         {isComplete ? <Icon name="check" size={16} /> : null}
++                       </button>
++diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/app/settings/page.js gbh75_release/app/settings/page.js
++--- gbh75_work/app/settings/page.js	2026-08-02 21:32:06.000000000 +0000
+++++ gbh75_release/app/settings/page.js	2026-08-03 04:39:47.371576103 +0000
++@@ -7,6 +7,7 @@
++ import LifeModuleBuilder from "../components/LifeModuleBuilder";
++ import { readJSON, writeJSON } from "../lib/storage";
++ import { graceStages } from "../lib/defaults";
+++import { APP_VERSION, RELEASE_NAME } from "../lib/version";
++ import { useTheme } from "../components/ThemeProvider";
++ 
++ const colorFields = [
++@@ -308,6 +309,12 @@
++             It is a personal growth guide—not a competition.
++           </p>
++         </section>
+++
+++        <footer className="releaseStamp" data-gbh-version={APP_VERSION}>
+++          <span>Grace Before Hustle</span>
+++          <strong>Version {APP_VERSION}</strong>
+++          <small>{RELEASE_NAME}</small>
+++        </footer>
++       </div>
++       <AppNav />
++     </main>
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/docs/RELEASE-NOTES-V7.5.0.md gbh75_release/docs/RELEASE-NOTES-V7.5.0.md
+--- gbh75_work/docs/RELEASE-NOTES-V7.5.0.md	1970-01-01 00:00:00.000000000 +0000
++++ gbh75_release/docs/RELEASE-NOTES-V7.5.0.md	2026-08-03 04:39:47.371576103 +0000
+@@ -0,0 +1,15 @@
++# Grace Before Hustle V7.5.0 — Mobile Foundation Repair
++
++## Mobile shell
++- Clean dashboard toolbar with a single compact brand mark, menu, search, notifications, and favorites.
++- Stable five-item mobile navigation.
++- Additional overflow protection for dashboard, module, routine, and settings layouts.
++
++## Routine Builder
++- Completion, favorite, icon, task-name editing, up/down reordering, desktop drag handle, and deletion are connected to auto-save.
++- Shared daily completion data remains synchronized with the dashboard.
++
++## Recovery and verification
++- Route errors receive one guarded automatic retry before showing a clear fallback.
++- My Life Builder displays the release version so the active Vercel deployment can be verified.
++- The installer creates a source backup and prints Git status after installation.
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/package.json gbh75_release/package.json
+--- gbh75_work/package.json	2026-08-02 21:34:30.000000000 +0000
++++ gbh75_release/package.json	2026-08-03 04:39:47.371576103 +0000
+@@ -1,12 +1,13 @@
+ {
+   "name": "grace-before-hustle",
+-  "version": "7.4.6",
++  "version": "7.5.0",
+   "private": true,
+   "scripts": {
+     "dev": "next dev",
+     "build": "next build",
+     "start": "next start",
+-    "audit": "node scripts/audit-foundation.mjs"
++    "audit": "node scripts/audit-foundation.mjs",
++    "verify": "node scripts/audit-foundation.mjs && node scripts/verify-release.mjs"
+   },
+   "dependencies": {
+     "next": "15.4.11",
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/public/gbh-version.json gbh75_release/public/gbh-version.json
+--- gbh75_work/public/gbh-version.json	1970-01-01 00:00:00.000000000 +0000
++++ gbh75_release/public/gbh-version.json	2026-08-03 04:39:47.371576103 +0000
+@@ -0,0 +1,5 @@
++{
++  "version": "7.5.0",
++  "release": "Mobile Foundation Repair",
++  "date": "2026-08-03"
++}
+diff -ruN '--exclude=INSTALL-INTO-GITHUB.bat' gbh75_work/scripts/verify-release.mjs gbh75_release/scripts/verify-release.mjs
+--- gbh75_work/scripts/verify-release.mjs	1970-01-01 00:00:00.000000000 +0000
++++ gbh75_release/scripts/verify-release.mjs	2026-08-03 04:40:09.599576536 +0000
+@@ -0,0 +1,45 @@
++import fs from "node:fs";
++import path from "node:path";
++
++const root = process.cwd();
++const expectedVersion = "7.5.0";
++const failures = [];
++
++function read(relative) {
++  const file = path.join(root, relative);
++  if (!fs.existsSync(file)) {
++    failures.push(`Missing ${relative}`);
++    return "";
++  }
++  return fs.readFileSync(file, "utf8");
++}
++
++const packageJson = JSON.parse(read("package.json") || "{}");
++if (packageJson.version !== expectedVersion) failures.push(`package.json version is ${packageJson.version || "missing"}, expected ${expectedVersion}`);
++
++const versionText = read("GBH-VERSION.txt");
++if (!versionText.includes(`Version: ${expectedVersion}`)) failures.push("GBH-VERSION.txt does not identify this release");
++
++const dashboard = read("app/components/DashboardHome.js");
++if (!dashboard.includes('data-gbh-version="7.5.0"')) failures.push("Dashboard release marker is missing");
++if (!dashboard.includes("mobileBrand")) failures.push("Dashboard compact mobile brand is missing");
++
++const appNav = read("app/components/AppNav.js");
++const mobileItems = [...appNav.matchAll(/href:\s*"\//g)].length;
++if (mobileItems !== 5) failures.push(`Mobile navigation contains ${mobileItems} items; expected 5`);
++
++const settings = read("app/settings/page.js");
++if (!settings.includes("Version {APP_VERSION}")) failures.push("My Life Builder version stamp is missing");
++
++const routinePage = read("app/routines/page.js");
++for (const required of ["taskCompleteButton", "taskFavoriteButton", "taskIconPicker", "taskDragHandle", "routineTaskName", "removeTask"]) {
++  if (!routinePage.includes(required)) failures.push(`Routine Builder control missing: ${required}`);
++}
++
++if (failures.length) {
++  console.error("Release verification failed:\n");
++  failures.forEach((failure) => console.error(`- ${failure}`));
++  process.exit(1);
++}
++
++console.log(`Release verification passed for Grace Before Hustle ${expectedVersion}.`);

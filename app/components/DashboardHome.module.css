@@ -1190,3 +1190,23 @@
   .reorderControls { grid-column: 1 / 3; grid-row: 3; }
   .deleteTaskButton { grid-column: 4; grid-row: 3; }
 }
+
+
+/* V7.5.0 — dashboard mobile header hardening */
+@media (max-width: 620px) {
+  .appShell { width: 100%; max-width: 100vw; overflow-x: clip; }
+  .sidebar { width: min(86vw, 320px); }
+  .topbar {
+    width: 100%;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 6px;
+    border-bottom-color: color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+  .mobileBrand { min-width: 0; overflow: hidden; }
+  .mobileBrand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topActions { justify-self: end; min-width: 0; }
+  .topActions > * { flex: 0 0 auto; }
+  .dashboard { width: 100%; max-width: 100vw; padding-bottom: 104px; }
+  .heroGrid, .primaryGrid, .leftStack, .routineCard, .focusSection, .quickSection { width: 100%; max-width: 100%; }
+  .dateCard, .progressCard, .aiCard, .routineCard, .focusSection, .quickSection, .quoteBar { min-width: 0; }
+}

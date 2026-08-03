@@ -1,40 +1,33 @@
-# Grace Before Hustle V7.4.6
+# Grace Before Hustle V7.5.0
 
-A faith-first, customizable life-management web application built with Next.js.
+A faith-first, customizable life-management website built with Next.js.
 
-## Current stable foundation
+## V7.5.0 focus
 
-- Responsive dashboard
-- Daily Scripture and Faith HQ
-- Editable morning, afternoon, evening, and custom routines
-- Shared task completion across Dashboard, Routine Builder, and Daily Grace List
-- Task favorites, icons, reordering, editing, deletion, and automatic saving
-- Search and notification center
-- Grace AI OpenAI route foundation
-- Custom themes and life modules
-- Trading, Fitness, Meals, Homeschool, Family, Creator, Travel, Finance, Purpose, Resources, and custom-module routes
+- Clean mobile dashboard header: logo, menu, search, notifications, and favorites only
+- No legacy rank, points, streak, or duplicate mobile branding in the active source
+- Stable five-item mobile navigation
+- Routine task completion, favorites, icon selection, editing, reordering, and deletion
+- Automatic local saving for routines and module edits
+- Guarded automatic page recovery before showing an error fallback
+- Working dashboard cards and module routes
+- A visible version stamp in My Life Builder for deployment verification
 
 ## Install into the GitHub-connected project
 
-On Windows, extract the release and double-click:
+Extract the ZIP and double-click `INSTALL-INTO-GITHUB-V7.5.bat`. The installer makes a safety backup of the current source folders, fully replaces the application source, and prints `git status` so you can confirm GitHub detects the update.
 
-```text
-INSTALL-INTO-GITHUB.bat
-```
-
-The installer mirrors `app`, `public`, `docs`, and `scripts` into the existing repository so obsolete files cannot remain. It preserves the Git repository, local environment file, dependencies, and build cache.
-
-## Verify
+## Verify locally
 
 ```text
 npm.cmd install
-npm.cmd run audit
+npm.cmd run verify
 npm.cmd run build
 npm.cmd run dev
 ```
 
 Open `http://localhost:3000`.
 
-## Environment
+## OpenAI environment
 
 Copy `.env.example` to `.env.local` and place the real server-only OpenAI key in `.env.local`. Never commit `.env.local`.

@@ -1,0 +1,6 @@
+GRACE BEFORE HUSTLE
+Version: 7.5.0
+Release: Mobile Foundation Repair
+Date: 2026-08-03
+
+This file intentionally changes with every release so GitHub Desktop can verify that a new package was installed.

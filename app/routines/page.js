@@ -273,6 +273,7 @@ export default function RoutinesPage() {
                     <div
                       className={`routineTaskEditorRow ${isComplete ? "taskComplete" : ""} ${dragging?.blockId === block.id && dragging?.index === index ? "dragging" : ""}`}
                       key={task.id}
+                      data-routine-drop={`${block.id}:${index}`}
                       draggable
                       onDragStart={(event) => {
                         setDragging({ blockId: block.id, index });
@@ -287,7 +288,37 @@ export default function RoutinesPage() {
                       }}
                       onDragEnd={() => setDragging(null)}
                     >
-                      <button type="button" className="taskDragHandle" onClick={() => setToast("Drag this handle on desktop, or use the arrow buttons on mobile.")} aria-label={`Drag ${taskText(task)} to reorder`} title="Drag to reorder"><span>⋮⋮</span></button>
+                      <button
+                        type="button"
+                        className="taskDragHandle"
+                        aria-label={`Drag ${taskText(task)} to reorder`}
+                        title="Drag to reorder"
+                        onClick={() => setToast("Drag this handle to reorder. The arrow buttons are also available.")}
+                        onPointerDown={(event) => {
+                          if (event.pointerType === "mouse") return;
+                          event.preventDefault();
+                          event.currentTarget.setPointerCapture(event.pointerId);
+                          setDragging({ blockId: block.id, index, pointerId: event.pointerId });
+                        }}
+                        onPointerMove={(event) => {
+                          if (dragging?.pointerId !== event.pointerId || dragging?.blockId !== block.id) return;
+                          const target = document.elementFromPoint(event.clientX, event.clientY)?.closest?.("[data-routine-drop]");
+                          const value = target?.getAttribute("data-routine-drop") || "";
+                          const [targetBlockId, targetIndexValue] = value.split(":");
+                          const targetIndex = Number(targetIndexValue);
+                          if (targetBlockId !== block.id || !Number.isInteger(targetIndex) || targetIndex === dragging.index) return;
+                          moveTaskTo(block.id, dragging.index, targetIndex);
+                          setDragging({ blockId: block.id, index: targetIndex, pointerId: event.pointerId });
+                        }}
+                        onPointerUp={(event) => {
+                          if (dragging?.pointerId === event.pointerId) {
+                            try { event.currentTarget.releasePointerCapture(event.pointerId); } catch {}
+                            setDragging(null);
+                            setToast("Task order saved.");
+                          }
+                        }}
+                        onPointerCancel={() => setDragging(null)}
+                      ><span>⋮⋮</span></button>
                       <button type="button" className={`taskCompleteButton ${isComplete ? "complete" : ""}`} onClick={() => toggleTask(block, task, index)} aria-pressed={isComplete} aria-label={isComplete ? `Mark ${taskText(task)} incomplete` : `Complete ${taskText(task)}`}>
                         {isComplete ? <Icon name="check" size={16} /> : null}
                       </button>

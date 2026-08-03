@@ -1,31 +1,12 @@
-GRACE BEFORE HUSTLE V7.4.6 — MOBILE FOUNDATION AUDIT
+GRACE BEFORE HUSTLE V7.5.0 — MOBILE FOUNDATION REPAIR
 
-RECOMMENDED INSTALLATION
+1. Extract this ZIP.
+2. Double-click INSTALL-INTO-GITHUB-V7.5.bat.
+3. The installer backs up and replaces the source in Documents\GitHub\grace-before-hustle.
+4. Confirm the installer ends by showing Git changes.
+5. Open GitHub Desktop, commit, and push.
+6. In Vercel, confirm the new deployment is Ready.
+7. Open My Life Builder and look for Version 7.5.0 to confirm the live site updated.
 
-1. Stop the local website with Ctrl + C.
-2. Extract this ZIP.
-3. Double-click INSTALL-INTO-GITHUB.bat.
-4. Open the GitHub-connected grace-before-hustle folder in VS Code.
-5. Run:
-
-   npm.cmd install
-   npm.cmd run audit
-   npm.cmd run build
-   npm.cmd run dev
-
-6. Test http://localhost:3000/dashboard and http://localhost:3000/routines.
-7. Commit in GitHub Desktop only after the local tests pass.
-
-WHY THE INSTALLER MATTERS
-
-The installer mirrors the app folder. This removes obsolete pages and wrappers that ordinary copy-and-replace can leave in the GitHub repository.
-
-SAFE FILES
-
-The installer does not remove:
-- .git
-- .env.local
-- node_modules
-- .next
-
-Never place a real OpenAI key in .env.example or GitHub.
+Suggested commit message:
+Grace Before Hustle V7.5.0 mobile foundation repair
