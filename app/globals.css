@@ -1875,3 +1875,68 @@ html, body { max-width: 100%; overflow-x: clip; }
   .editorSection { overflow: hidden; }
   .releaseStamp { padding-bottom: 4px; }
 }
+
+
+/* V7.5.1 — landscape-safe application shell */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.appPageShell,
+.pageWrap,
+.brandHeader,
+.appNav {
+  max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .brandHeader {
+    width: 100%;
+  }
+
+  .headerMenuButton {
+    display: grid;
+  }
+
+  .topNav {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 16px;
+    width: min(320px, calc(100vw - 32px));
+    max-height: min(72dvh, 620px);
+    display: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .topNav.open {
+    display: grid;
+  }
+
+  .pageWrap,
+  .focusHubWrap,
+  .routineEditor,
+  .settingsCard,
+  .moduleCard {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 1024px) and (orientation: landscape) {
+  .brandHeader {
+    min-height: 62px;
+    padding-block: 7px;
+  }
+
+  .brandMark {
+    width: 42px;
+    height: 42px;
+  }
+
+  .pageWrap {
+    padding-top: 26px;
+  }
+}

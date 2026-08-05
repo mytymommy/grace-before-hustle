@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const expectedVersion = "7.5.0";
+const expectedVersion = "7.5.2";
 const failures = [];
 
 function read(relative) {
@@ -21,8 +21,18 @@ const versionText = read("GBH-VERSION.txt");
 if (!versionText.includes(`Version: ${expectedVersion}`)) failures.push("GBH-VERSION.txt does not identify this release");
 
 const dashboard = read("app/components/DashboardHome.js");
-if (!dashboard.includes('data-gbh-version="7.5.0"')) failures.push("Dashboard release marker is missing");
+if (!dashboard.includes('data-gbh-version="7.5.2"')) failures.push("Dashboard release marker is missing");
 if (!dashboard.includes("mobileBrand")) failures.push("Dashboard compact mobile brand is missing");
+
+
+const dashboardCss = read("app/components/DashboardHome.module.css");
+if (!dashboardCss.includes("V7.5.1 — mobile landscape drawer and width repair")) failures.push("Landscape drawer CSS is missing");
+if (!dashboardCss.includes("V7.5.2 — interaction, autosave, and scroll-affordance polish")) failures.push("V7.5.2 interaction polish CSS is missing");
+if (!dashboard.includes("routineTabsHasRight")) failures.push("Routine tab scroll affordance is missing");
+if (!dashboard.includes("selectRoutineTab")) failures.push("Routine tab keyboard navigation is missing");
+if (!dashboard.includes("celebratingRoutineId")) failures.push("Routine completion celebration is missing");
+if (!dashboardCss.includes("@media (max-width: 1024px) and (orientation: landscape)")) failures.push("Landscape media query is missing");
+if (!dashboard.includes("orientationchange")) failures.push("Orientation-change drawer reset is missing");
 
 const appNav = read("app/components/AppNav.js");
 const mobileItems = [...appNav.matchAll(/href:\s*"\//g)].length;

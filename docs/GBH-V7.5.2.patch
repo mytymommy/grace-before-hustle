@@ -1,0 +1,541 @@
+diff --git a/mnt/data/gbh752_work/GBH-VERSION.txt b/mnt/data/gbh752_release/GBH-VERSION.txt
+index 49413af..04096db 100644
+--- a/mnt/data/gbh752_work/GBH-VERSION.txt
++++ b/mnt/data/gbh752_release/GBH-VERSION.txt
+@@ -1,6 +1,5 @@
+-GRACE BEFORE HUSTLE
+-Version: 7.5.1
+-Release: Mobile Landscape & Sidebar Fix
+-Date: 2026-08-03
++Grace Before Hustle
++Version: 7.5.2
++Release: Interaction & Autosave Polish
+ 
+-This file intentionally changes with every release so GitHub Desktop can verify that a new package was installed.
++This release adds routine-tab scroll cues, active-tab centering, keyboard navigation, completion animations, routine completion celebration, and equal-height dashboard cards.
+diff --git a/mnt/data/gbh752_work/INSTALL-INTO-GITHUB-V7.5.1.bat b/mnt/data/gbh752_release/INSTALL-INTO-GITHUB-V7.5.2.bat
+similarity index 84%
+rename from /mnt/data/gbh752_work/INSTALL-INTO-GITHUB-V7.5.1.bat
+rename to /mnt/data/gbh752_release/INSTALL-INTO-GITHUB-V7.5.2.bat
+index ff419c9..6833de0 100644
+--- a/mnt/data/gbh752_work/INSTALL-INTO-GITHUB-V7.5.1.bat
++++ b/mnt/data/gbh752_release/INSTALL-INTO-GITHUB-V7.5.2.bat
+@@ -2,11 +2,11 @@
+ setlocal EnableExtensions
+ set "SOURCE=%~dp0"
+ set "DEST=%USERPROFILE%\OneDrive\Documents\GitHub\grace-before-hustle"
+-set "BACKUP=%USERPROFILE%\OneDrive\Documents\GBH-Backups\before-v7.5.1"
++set "BACKUP=%USERPROFILE%\OneDrive\Documents\GBH-Backups\before-v7.5.2"
+ 
+ if not exist "%DEST%\package.json" (
+   set "DEST=%USERPROFILE%\Documents\GitHub\grace-before-hustle"
+-  set "BACKUP=%USERPROFILE%\Documents\GBH-Backups\before-v7.5.1"
++  set "BACKUP=%USERPROFILE%\Documents\GBH-Backups\before-v7.5.2"
+ )
+ 
+ if not exist "%DEST%\package.json" (
+@@ -22,14 +22,14 @@ if not exist "%DEST%\package.json" (
+ if not exist "%SOURCE%GBH-VERSION.txt" (
+   echo.
+   echo This release is incomplete because GBH-VERSION.txt is missing.
+-  echo Download and extract the V7.5.1 ZIP again.
++  echo Download and extract the V7.5.2 ZIP again.
+   echo.
+   pause
+   exit /b 1
+ )
+ 
+ echo.
+-echo Grace Before Hustle V7.5.1
++echo Grace Before Hustle V7.5.2
+ echo Installing into:
+ echo %DEST%
+ echo.
+@@ -55,11 +55,11 @@ for %%F in (package.json next.config.mjs .gitignore .env.example README.md START
+ )
+ 
+ if not exist "%DEST%\GBH-VERSION.txt" goto :copyerror
+-findstr /C:"Version: 7.5.1" "%DEST%\GBH-VERSION.txt" >nul
++findstr /C:"Version: 7.5.2" "%DEST%\GBH-VERSION.txt" >nul
+ if errorlevel 1 goto :copyerror
+ 
+ echo.
+-echo V7.5.1 was copied successfully.
++echo V7.5.2 was copied successfully.
+ echo Your .git folder, .env.local, node_modules, and .next were preserved.
+ echo.
+ echo Git should show changed files below:
+@@ -75,17 +75,17 @@ if errorlevel 1 (
+ echo.
+ echo Next steps:
+ echo 1. Open GitHub Desktop.
+-echo 2. Commit: Grace Before Hustle V7.5.1 mobile landscape and sidebar fix
++echo 2. Commit: Grace Before Hustle V7.5.2 interaction and autosave polish
+ echo 3. Push origin.
+ echo 4. Confirm the Vercel deployment becomes Ready.
+-echo 5. Open My Life Builder and confirm Version 7.5.1 appears at the bottom.
++echo 5. Open My Life Builder and confirm Version 7.5.2 appears at the bottom.
+ echo.
+ pause
+ exit /b 0
+ 
+ :copyerror
+ echo.
+-echo Windows could not finish installing V7.5.1.
++echo Windows could not finish installing V7.5.2.
+ echo The safety backup remains at:
+ echo %BACKUP%
+ echo Send a screenshot of this window before trying again.
+diff --git a/mnt/data/gbh752_work/README.md b/mnt/data/gbh752_release/README.md
+index 91a9fdb..fa4ef43 100644
+--- a/mnt/data/gbh752_work/README.md
++++ b/mnt/data/gbh752_release/README.md
+@@ -1,13 +1,14 @@
+-# Grace Before Hustle V7.5.1
++# Grace Before Hustle V7.5.2
+ 
+-Faith-first life operating system foundation.
++Interaction and autosave polish for the stable V7.5 mobile foundation.
+ 
+-## V7.5.1 focus
++## Included
++- Routine tab edge fades and smooth active-tab centering
++- Keyboard navigation for routine tabs
++- Routine task completion animation
++- Routine-complete celebration and saved progress
++- Equal-height Focus and Quick Action cards
++- Reduced-motion support
++- Existing routine check, favorite, icon, reorder, edit, delete, and auto-save controls preserved
+ 
+-- True overlay sidebar on phones and tablets
+-- Mobile landscape width repair
+-- Orientation-safe drawer behavior
+-- Viewport-safe dashboard cards and routine tabs
+-- Visible release verification in My Life Builder
+-
+-Run `npm.cmd run verify` to perform the source and release checks.
++Run `npm.cmd run verify` and `npm.cmd run build` before pushing when possible.
+diff --git a/mnt/data/gbh752_work/START-HERE.txt b/mnt/data/gbh752_release/START-HERE.txt
+index 0c34c95..3fcc458 100644
+--- a/mnt/data/gbh752_work/START-HERE.txt
++++ b/mnt/data/gbh752_release/START-HERE.txt
+@@ -1,9 +1,11 @@
+-GRACE BEFORE HUSTLE V7.5.1 — MOBILE LANDSCAPE & SIDEBAR FIX
++GRACE BEFORE HUSTLE V7.5.2
++INTERACTION & AUTOSAVE POLISH
+ 
+ 1. Extract this ZIP.
+-2. Double-click INSTALL-INTO-GITHUB-V7.5.1.bat.
+-3. Open GitHub Desktop and confirm changed files appear.
+-4. Commit: Grace Before Hustle V7.5.1 mobile landscape and sidebar fix
+-5. Push origin and wait for Vercel to show Ready.
+-6. Test the dashboard in portrait and landscape, with the sidebar open and closed.
+-7. Open My Life Builder and confirm Version 7.5.1 appears at the bottom.
++2. Double-click INSTALL-INTO-GITHUB-V7.5.2.bat.
++3. Open GitHub Desktop.
++4. Commit: Grace Before Hustle V7.5.2 interaction and autosave polish
++5. Push origin.
++6. Wait for Vercel to show Ready.
++
++Your .git folder, .env.local, node_modules, and .next are preserved.
+diff --git a/mnt/data/gbh752_work/app/components/DashboardHome.js b/mnt/data/gbh752_release/app/components/DashboardHome.js
+index 95b147c..3153b7b 100644
+--- a/mnt/data/gbh752_work/app/components/DashboardHome.js
++++ b/mnt/data/gbh752_release/app/components/DashboardHome.js
+@@ -2,7 +2,7 @@
+ 
+ import Image from "next/image";
+ import Link from "next/link";
+-import { useEffect, useMemo, useState } from "react";
++import { useEffect, useMemo, useRef, useState } from "react";
+ import styles from "./DashboardHome.module.css";
+ import Icon from "./Icon";
+ import useLifeModules from "./useLifeModules";
+@@ -188,6 +188,10 @@ export default function DashboardHome() {
+   const [readNotificationIds, setReadNotificationIds] = useState([]);
+   const [openAiConnected, setOpenAiConnected] = useState(null);
+   const [selectedFocus, setSelectedFocus] = useState("Faith");
++  const [routineTabEdges, setRoutineTabEdges] = useState({ left: false, right: false });
++  const [celebratingRoutineId, setCelebratingRoutineId] = useState("");
++  const routineTabsRef = useRef(null);
++  const routineTabRefs = useRef(new Map());
+   const { modules: lifeModules } = useLifeModules();
+ 
+   useEffect(() => {
+@@ -313,6 +317,38 @@ export default function DashboardHome() {
+ 
+   const selectedBlock = visibleBlocks.find((block) => block.id === selectedBlockId) || visibleBlocks[0] || null;
+ 
++  useEffect(() => {
++    const strip = routineTabsRef.current;
++    if (!strip) return undefined;
++
++    const updateEdges = () => {
++      const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
++      setRoutineTabEdges({
++        left: strip.scrollLeft > 8,
++        right: strip.scrollLeft < maxScroll - 8,
++      });
++    };
++
++    updateEdges();
++    strip.addEventListener("scroll", updateEdges, { passive: true });
++    window.addEventListener("resize", updateEdges);
++    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateEdges) : null;
++    observer?.observe(strip);
++
++    return () => {
++      strip.removeEventListener("scroll", updateEdges);
++      window.removeEventListener("resize", updateEdges);
++      observer?.disconnect();
++    };
++  }, [visibleBlocks.length]);
++
++  useEffect(() => {
++    const activeTab = routineTabRefs.current.get(selectedBlockId);
++    if (!activeTab) return;
++    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
++    activeTab.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest", inline: "center" });
++  }, [selectedBlockId]);
++
+   const allTaskEntries = useMemo(() => visibleBlocks.flatMap((block) =>
+     block.tasks.map((task, index) => ({ block, task, index, id: taskCompletionId(block.id, task, index) }))
+   ), [visibleBlocks]);
+@@ -388,7 +424,34 @@ export default function DashboardHome() {
+ 
+   function toggleTask(block, task, index) {
+     const id = taskCompletionId(block.id, task, index);
+-    setCompletions((current) => ({ ...current, [id]: !current[id] }));
++    const nextValue = !Boolean(completions[id]);
++    const nextCompletions = { ...completions, [id]: nextValue };
++    setCompletions(nextCompletions);
++
++    const routineComplete = nextValue && block.tasks.length > 0 && block.tasks.every((item, itemIndex) =>
++      Boolean(nextCompletions[taskCompletionId(block.id, item, itemIndex)])
++    );
++
++    if (routineComplete) {
++      setCelebratingRoutineId(block.id);
++      setToast(`${block.title} complete — celebrate your consistency.`);
++      window.setTimeout(() => setCelebratingRoutineId(""), 1700);
++    }
++  }
++
++  function selectRoutineTab(event, index) {
++    const key = event.key;
++    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return;
++    event.preventDefault();
++    let nextIndex = index;
++    if (key === "ArrowLeft") nextIndex = Math.max(0, index - 1);
++    if (key === "ArrowRight") nextIndex = Math.min(visibleBlocks.length - 1, index + 1);
++    if (key === "Home") nextIndex = 0;
++    if (key === "End") nextIndex = visibleBlocks.length - 1;
++    const nextBlock = visibleBlocks[nextIndex];
++    if (!nextBlock) return;
++    setSelectedBlockId(nextBlock.id);
++    window.requestAnimationFrame(() => routineTabRefs.current.get(nextBlock.id)?.focus());
+   }
+ 
+   function resetSelectedRoutine() {
+@@ -445,7 +508,7 @@ export default function DashboardHome() {
+   const profileInitial = profile.preferredName?.trim()?.[0]?.toUpperCase() || "G";
+ 
+   return (
+-    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.1">
++    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.2">
+       <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}>
+         <div className={styles.brandBlock}>
+           <Image src="/grace-mark.png" width={92} height={92} alt="" className={styles.brandMark} priority />
+@@ -543,13 +606,25 @@ export default function DashboardHome() {
+               </article>
+             </div>
+ 
+-            <article className={styles.routineCard}>
+-              <div className={styles.routineTabs} role="tablist" aria-label="Daily routines">
+-                {visibleBlocks.map((block) => (
+-                  <button key={block.id} type="button" role="tab" aria-selected={block.id === selectedBlock?.id} className={block.id === selectedBlock?.id ? styles.routineTabActive : ""} onClick={() => setSelectedBlockId(block.id)}>
+-                    {block.showIcon && <span>{block.icon}</span>}{block.title}
+-                  </button>
+-                ))}
++            <article className={`${styles.routineCard} ${celebratingRoutineId === selectedBlock?.id ? styles.routineCardComplete : ""}`}>
++              <div className={`${styles.routineTabsShell} ${routineTabEdges.left ? styles.routineTabsHasLeft : ""} ${routineTabEdges.right ? styles.routineTabsHasRight : ""}`}>
++                <div ref={routineTabsRef} className={styles.routineTabs} role="tablist" aria-label="Daily routines">
++                  {visibleBlocks.map((block, index) => (
++                    <button
++                      key={block.id}
++                      type="button"
++                      onClick={() => setSelectedBlockId(block.id)}
++                      onKeyDown={(event) => selectRoutineTab(event, index)}
++                      ref={(node) => { if (node) routineTabRefs.current.set(block.id, node); else routineTabRefs.current.delete(block.id); }}
++                      role="tab"
++                      aria-selected={block.id === selectedBlock?.id}
++                      tabIndex={block.id === selectedBlock?.id ? 0 : -1}
++                      className={block.id === selectedBlock?.id ? styles.routineTabActive : ""}
++                    >
++                      {block.showIcon && <span>{block.icon}</span>}{block.title}
++                    </button>
++                  ))}
++                </div>
+               </div>
+ 
+               {selectedBlock ? (
+@@ -563,7 +638,7 @@ export default function DashboardHome() {
+                   </div>
+                   <div className={styles.routineList}>
+                     {selectedTaskEntries.length ? selectedTaskEntries.map(({ task, index, id }) => (
+-                      <label key={id} className={styles.routineItem}>
++                      <label key={id} className={`${styles.routineItem} ${completions[id] ? styles.routineItemComplete : ""}`}>
+                         <span className={styles.routineIcon}><Icon name={taskIcon(task)} size={24} /></span>
+                         <span className={completions[id] ? styles.routineLabelDone : ""}>{taskText(task)}{task.favorite && <small className={styles.taskFavoriteMark}>Saved</small>}</span>
+                         <input type="checkbox" checked={Boolean(completions[id])} onChange={() => toggleTask(selectedBlock, task, index)} />
+diff --git a/mnt/data/gbh752_work/app/components/DashboardHome.module.css b/mnt/data/gbh752_release/app/components/DashboardHome.module.css
+index 6d02206..78bf8d7 100644
+--- a/mnt/data/gbh752_work/app/components/DashboardHome.module.css
++++ b/mnt/data/gbh752_release/app/components/DashboardHome.module.css
+@@ -395,7 +395,32 @@
+ }
+ .aiResponse a { display: inline-flex; align-items: center; gap: 5px; color: var(--gold-dark); font-weight: 700; white-space: nowrap; }
+ 
+-.routineCard { padding: 26px 27px 23px; }
++.routineCard { position: relative; padding: 26px 27px 23px; overflow: hidden; }
++.routineCardComplete {
++  animation: routineCompleteGlow 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
++}
++.routineCardComplete::after {
++  content: "✦  ✧  ✦";
++  position: absolute;
++  top: 18px;
++  right: 22px;
++  z-index: 2;
++  color: var(--gold);
++  font-size: 1rem;
++  letter-spacing: .28em;
++  pointer-events: none;
++  animation: routineSparkle 1100ms ease-out both;
++}
++@keyframes routineCompleteGlow {
++  0% { box-shadow: 0 15px 36px rgba(63, 48, 25, 0.08); }
++  45% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 34%, transparent), 0 22px 48px rgba(199, 153, 63, 0.22); }
++  100% { box-shadow: 0 15px 36px rgba(63, 48, 25, 0.08); }
++}
++@keyframes routineSparkle {
++  0% { opacity: 0; transform: translateY(10px) scale(.8); }
++  35% { opacity: 1; transform: translateY(-4px) scale(1.08); }
++  100% { opacity: 0; transform: translateY(-18px) scale(.94); }
++}
+ .routineHeading { padding-bottom: 19px; border-bottom: 1px solid rgba(45, 39, 29, 0.13); }
+ .routineList { display: grid; }
+ .routineItem {
+@@ -405,9 +430,15 @@
+   grid-template-columns: 40px 1fr auto;
+   align-items: center;
+   gap: 12px;
++  margin-inline: -8px;
++  padding-inline: 8px;
+   border-bottom: 1px solid rgba(45, 39, 29, 0.1);
++  border-radius: 12px;
+   cursor: pointer;
++  transition: background 180ms ease, transform 180ms ease;
+ }
++.routineItem:hover { background: color-mix(in srgb, var(--gold) 6%, transparent); }
++.routineItemComplete { background: color-mix(in srgb, var(--olive) 7%, transparent); }
+ .routineItem input { position: absolute; opacity: 0; pointer-events: none; }
+ .routineIcon { color: var(--heading); }
+ .routineItem > span:nth-child(2) { font-size: 0.88rem; }
+@@ -419,8 +450,18 @@
+   border: 1.5px solid var(--gold-dark);
+   border-radius: 50%;
+   color: white;
++  transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
++}
++.checkCircle.checked {
++  border-color: var(--gold-dark);
++  background: var(--gold-dark);
++  animation: checkCirclePop 340ms cubic-bezier(0.22, 1.4, 0.36, 1);
++}
++@keyframes checkCirclePop {
++  0% { transform: scale(.72); }
++  65% { transform: scale(1.15); }
++  100% { transform: scale(1); }
+ }
+-.checkCircle.checked { border-color: var(--gold-dark); background: var(--gold-dark); }
+ .routineSummary { padding-top: 19px; color: var(--gold-dark); text-align: center; font-size: 0.82rem; }
+ .routineLabelDone { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+ .editRoutineButton {
+@@ -669,8 +710,9 @@
+ .quickTitle h2 { margin: 0; font-family: var(--serif); font-size: 1.35rem; font-weight: 500; white-space: nowrap; }
+ .darkSectionTitle > span,
+ .quickTitle i { width: 56px; height: 1px; background: rgba(216, 174, 88, 0.65); }
+-.focusGrid { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 25px; }
++.focusGrid { display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch; margin-top: 25px; }
+ .focusItem {
++  height: 100%;
+   min-height: 158px;
+   display: grid;
+   grid-template-rows: 1fr auto;
+@@ -728,8 +770,10 @@
+ .quickTitle > span { color: var(--gold); font-size: 2rem; line-height: 1; }
+ .quickTitle h2 { color: var(--ink); }
+ .quickTitle i { width: 160px; }
+-.quickGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin-top: 22px; }
++.quickGrid { display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; gap: 13px; margin-top: 22px; }
+ .quickCard {
++  min-height: 118px;
++  height: 100%;
+   min-height: 108px;
+   display: grid;
+   grid-template-columns: 58px 1fr auto;
+@@ -918,14 +962,44 @@
+ }
+ .editNameButton:hover { transform: translateY(-1px); border-color: var(--gold); }
+ 
++.routineTabsShell {
++  position: relative;
++  min-width: 0;
++}
++.routineTabsShell::before,
++.routineTabsShell::after {
++  content: "";
++  position: absolute;
++  top: -4px;
++  bottom: 18px;
++  z-index: 3;
++  width: 28px;
++  opacity: 0;
++  pointer-events: none;
++  transition: opacity 180ms ease;
++}
++.routineTabsShell::before {
++  left: -3px;
++  background: linear-gradient(90deg, color-mix(in srgb, var(--surface) 96%, transparent), transparent);
++}
++.routineTabsShell::after {
++  right: -3px;
++  background: linear-gradient(270deg, color-mix(in srgb, var(--surface) 96%, transparent), transparent);
++}
++.routineTabsHasLeft::before,
++.routineTabsHasRight::after { opacity: 1; }
+ .routineTabs {
+   display: flex;
+   gap: 7px;
+   margin: -4px -3px 18px;
+   padding: 3px 3px 8px;
+   overflow-x: auto;
++  scroll-snap-type: x proximity;
++  scroll-padding-inline: 20px;
+   scrollbar-width: thin;
++  -webkit-overflow-scrolling: touch;
+ }
++.routineTabs button { scroll-snap-align: center; }
+ .routineTabs button {
+   min-width: max-content;
+   display: inline-flex;
+@@ -1383,3 +1457,19 @@
+     padding: 22px 18px 96px;
+   }
+ }
++
++
++/* V7.5.2 — interaction, autosave, and scroll-affordance polish */
++@media (max-width: 620px) {
++  .routineTabs { scrollbar-width: none; }
++  .routineTabs::-webkit-scrollbar { display: none; }
++  .routineTabsShell::before, .routineTabsShell::after { width: 34px; }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .routineCardComplete,
++  .routineCardComplete::after,
++  .checkCircle.checked,
++  .segmentActive { animation: none !important; }
++  .routineTabs { scroll-behavior: auto; }
++}
+diff --git a/mnt/data/gbh752_work/app/lib/version.js b/mnt/data/gbh752_release/app/lib/version.js
+index 9ccd40b..0e866e0 100644
+--- a/mnt/data/gbh752_work/app/lib/version.js
++++ b/mnt/data/gbh752_release/app/lib/version.js
+@@ -1,3 +1,3 @@
+-export const APP_VERSION = "7.5.1";
+-export const RELEASE_NAME = "Mobile Landscape & Sidebar Fix";
+-export const RELEASE_DATE = "2026-08-03";
++export const APP_VERSION = "7.5.2";
++export const RELEASE_NAME = "Interaction & Autosave Polish";
++export const RELEASE_DATE = "2026-08-04";
+diff --git a/mnt/data/gbh752_release/docs/GBH-V7.5.2.patch b/mnt/data/gbh752_release/docs/GBH-V7.5.2.patch
+new file mode 100644
+index 0000000..ae9282c
+diff --git a/mnt/data/gbh752_release/docs/RELEASE-NOTES-V7.5.2.md b/mnt/data/gbh752_release/docs/RELEASE-NOTES-V7.5.2.md
+new file mode 100644
+index 0000000..9b596c5
+--- /dev/null
++++ b/mnt/data/gbh752_release/docs/RELEASE-NOTES-V7.5.2.md
+@@ -0,0 +1,12 @@
++# Grace Before Hustle V7.5.2
++
++## Interaction & Autosave Polish
++
++- Adds subtle left/right fade cues to the horizontally scrollable routine tabs.
++- Centers the selected routine tab automatically.
++- Supports Arrow Left, Arrow Right, Home, and End keys on routine tabs.
++- Adds a small task check animation and a routine-complete celebration.
++- Keeps routine completion saved in the existing daily completion store.
++- Makes Focus and Quick Action cards equal height.
++- Respects reduced-motion preferences.
++- Preserves all V7.5.1 mobile portrait, landscape, and sidebar fixes.
+diff --git a/mnt/data/gbh752_work/package.json b/mnt/data/gbh752_release/package.json
+index 01505ee..b43f6cd 100644
+--- a/mnt/data/gbh752_work/package.json
++++ b/mnt/data/gbh752_release/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "grace-before-hustle",
+-  "version": "7.5.1",
++  "version": "7.5.2",
+   "private": true,
+   "scripts": {
+     "dev": "next dev",
+diff --git a/mnt/data/gbh752_work/public/gbh-version.json b/mnt/data/gbh752_release/public/gbh-version.json
+index 1593aec..89fc403 100644
+--- a/mnt/data/gbh752_work/public/gbh-version.json
++++ b/mnt/data/gbh752_release/public/gbh-version.json
+@@ -1,5 +1,6 @@
+ {
+-  "version": "7.5.1",
+-  "release": "Mobile Landscape & Sidebar Fix",
+-  "date": "2026-08-03"
++  "version": "7.5.2",
++  "release": "Interaction & Autosave Polish",
++  "date": "2026-08-04",
++  "name": "Interaction & Autosave Polish"
+ }
+diff --git a/mnt/data/gbh752_work/scripts/verify-release.mjs b/mnt/data/gbh752_release/scripts/verify-release.mjs
+index 24d1524..ab775e8 100644
+--- a/mnt/data/gbh752_work/scripts/verify-release.mjs
++++ b/mnt/data/gbh752_release/scripts/verify-release.mjs
+@@ -2,7 +2,7 @@ import fs from "node:fs";
+ import path from "node:path";
+ 
+ const root = process.cwd();
+-const expectedVersion = "7.5.1";
++const expectedVersion = "7.5.2";
+ const failures = [];
+ 
+ function read(relative) {
+@@ -21,12 +21,16 @@ const versionText = read("GBH-VERSION.txt");
+ if (!versionText.includes(`Version: ${expectedVersion}`)) failures.push("GBH-VERSION.txt does not identify this release");
+ 
+ const dashboard = read("app/components/DashboardHome.js");
+-if (!dashboard.includes('data-gbh-version="7.5.1"')) failures.push("Dashboard release marker is missing");
++if (!dashboard.includes('data-gbh-version="7.5.2"')) failures.push("Dashboard release marker is missing");
+ if (!dashboard.includes("mobileBrand")) failures.push("Dashboard compact mobile brand is missing");
+ 
+ 
+ const dashboardCss = read("app/components/DashboardHome.module.css");
+ if (!dashboardCss.includes("V7.5.1 — mobile landscape drawer and width repair")) failures.push("Landscape drawer CSS is missing");
++if (!dashboardCss.includes("V7.5.2 — interaction, autosave, and scroll-affordance polish")) failures.push("V7.5.2 interaction polish CSS is missing");
++if (!dashboard.includes("routineTabsHasRight")) failures.push("Routine tab scroll affordance is missing");
++if (!dashboard.includes("selectRoutineTab")) failures.push("Routine tab keyboard navigation is missing");
++if (!dashboard.includes("celebratingRoutineId")) failures.push("Routine completion celebration is missing");
+ if (!dashboardCss.includes("@media (max-width: 1024px) and (orientation: landscape)")) failures.push("Landscape media query is missing");
+ if (!dashboard.includes("orientationchange")) failures.push("Orientation-change drawer reset is missing");
+ 

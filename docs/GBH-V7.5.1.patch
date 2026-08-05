@@ -1,0 +1,1221 @@
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/GBH-VERSION.txt /mnt/data/gbh751_work/GBH-VERSION.txt
+--- /mnt/data/gbh750_original/GBH-VERSION.txt	2026-08-03 04:39:47.000000000 +0000
++++ /mnt/data/gbh751_work/GBH-VERSION.txt	2026-08-03 05:11:14.503612907 +0000
+@@ -1,6 +1,6 @@
+ GRACE BEFORE HUSTLE
+-Version: 7.5.0
+-Release: Mobile Foundation Repair
++Version: 7.5.1
++Release: Mobile Landscape & Sidebar Fix
+ Date: 2026-08-03
+ 
+ This file intentionally changes with every release so GitHub Desktop can verify that a new package was installed.
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/INSTALL-INTO-GITHUB-V7.5.1.bat /mnt/data/gbh751_work/INSTALL-INTO-GITHUB-V7.5.1.bat
+--- /mnt/data/gbh750_original/INSTALL-INTO-GITHUB-V7.5.1.bat	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/gbh751_work/INSTALL-INTO-GITHUB-V7.5.1.bat	2026-08-03 05:11:42.099613445 +0000
+@@ -0,0 +1,94 @@
++@echo off
++setlocal EnableExtensions
++set "SOURCE=%~dp0"
++set "DEST=%USERPROFILE%\OneDrive\Documents\GitHub\grace-before-hustle"
++set "BACKUP=%USERPROFILE%\OneDrive\Documents\GBH-Backups\before-v7.5.1"
++
++if not exist "%DEST%\package.json" (
++  set "DEST=%USERPROFILE%\Documents\GitHub\grace-before-hustle"
++  set "BACKUP=%USERPROFILE%\Documents\GBH-Backups\before-v7.5.1"
++)
++
++if not exist "%DEST%\package.json" (
++  echo.
++  echo The GitHub-connected Grace Before Hustle folder was not found.
++  echo Open GitHub Desktop, choose Repository then Show in Explorer,
++  echo and confirm the project is named grace-before-hustle.
++  echo.
++  pause
++  exit /b 1
++)
++
++if not exist "%SOURCE%GBH-VERSION.txt" (
++  echo.
++  echo This release is incomplete because GBH-VERSION.txt is missing.
++  echo Download and extract the V7.5.1 ZIP again.
++  echo.
++  pause
++  exit /b 1
++)
++
++echo.
++echo Grace Before Hustle V7.5.1
++echo Installing into:
++echo %DEST%
++echo.
++echo Creating a safety backup at:
++echo %BACKUP%
++
++if not exist "%BACKUP%" mkdir "%BACKUP%" >nul 2>&1
++for %%D in (app public docs scripts) do (
++  if exist "%DEST%\%%D" robocopy "%DEST%\%%D" "%BACKUP%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
++)
++for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
++  if exist "%DEST%\%%F" copy /Y "%DEST%\%%F" "%BACKUP%\%%F" >nul
++)
++
++echo Replacing application source...
++for %%D in (app public docs scripts) do (
++  robocopy "%SOURCE%%%D" "%DEST%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
++  if errorlevel 8 goto :copyerror
++)
++
++for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
++  if exist "%SOURCE%%%F" copy /Y "%SOURCE%%%F" "%DEST%\%%F" >nul
++)
++
++if not exist "%DEST%\GBH-VERSION.txt" goto :copyerror
++findstr /C:"Version: 7.5.1" "%DEST%\GBH-VERSION.txt" >nul
++if errorlevel 1 goto :copyerror
++
++echo.
++echo V7.5.1 was copied successfully.
++echo Your .git folder, .env.local, node_modules, and .next were preserved.
++echo.
++echo Git should show changed files below:
++where git >nul 2>&1
++if errorlevel 1 (
++  echo Git command was not found here. Open GitHub Desktop to view the changes.
++) else (
++  git -C "%DEST%" status --short
++  echo.
++  git -C "%DEST%" status -sb
++)
++
++echo.
++echo Next steps:
++echo 1. Open GitHub Desktop.
++echo 2. Commit: Grace Before Hustle V7.5.1 mobile landscape and sidebar fix
++echo 3. Push origin.
++echo 4. Confirm the Vercel deployment becomes Ready.
++echo 5. Open My Life Builder and confirm Version 7.5.1 appears at the bottom.
++echo.
++pause
++exit /b 0
++
++:copyerror
++echo.
++echo Windows could not finish installing V7.5.1.
++echo The safety backup remains at:
++echo %BACKUP%
++echo Send a screenshot of this window before trying again.
++echo.
++pause
++exit /b 1
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/INSTALL-INTO-GITHUB-V7.5.bat /mnt/data/gbh751_work/INSTALL-INTO-GITHUB-V7.5.bat
+--- /mnt/data/gbh750_original/INSTALL-INTO-GITHUB-V7.5.bat	2026-08-03 04:40:09.000000000 +0000
++++ /mnt/data/gbh751_work/INSTALL-INTO-GITHUB-V7.5.bat	1970-01-01 00:00:00.000000000 +0000
+@@ -1,94 +0,0 @@
+-@echo off
+-setlocal EnableExtensions
+-set "SOURCE=%~dp0"
+-set "DEST=%USERPROFILE%\OneDrive\Documents\GitHub\grace-before-hustle"
+-set "BACKUP=%USERPROFILE%\OneDrive\Documents\GBH-Backups\before-v7.5.0"
+-
+-if not exist "%DEST%\package.json" (
+-  set "DEST=%USERPROFILE%\Documents\GitHub\grace-before-hustle"
+-  set "BACKUP=%USERPROFILE%\Documents\GBH-Backups\before-v7.5.0"
+-)
+-
+-if not exist "%DEST%\package.json" (
+-  echo.
+-  echo The GitHub-connected Grace Before Hustle folder was not found.
+-  echo Open GitHub Desktop, choose Repository then Show in Explorer,
+-  echo and confirm the project is named grace-before-hustle.
+-  echo.
+-  pause
+-  exit /b 1
+-)
+-
+-if not exist "%SOURCE%GBH-VERSION.txt" (
+-  echo.
+-  echo This release is incomplete because GBH-VERSION.txt is missing.
+-  echo Download and extract the V7.5.0 ZIP again.
+-  echo.
+-  pause
+-  exit /b 1
+-)
+-
+-echo.
+-echo Grace Before Hustle V7.5.0
+-echo Installing into:
+-echo %DEST%
+-echo.
+-echo Creating a safety backup at:
+-echo %BACKUP%
+-
+-if not exist "%BACKUP%" mkdir "%BACKUP%" >nul 2>&1
+-for %%D in (app public docs scripts) do (
+-  if exist "%DEST%\%%D" robocopy "%DEST%\%%D" "%BACKUP%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+-)
+-for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
+-  if exist "%DEST%\%%F" copy /Y "%DEST%\%%F" "%BACKUP%\%%F" >nul
+-)
+-
+-echo Replacing application source...
+-for %%D in (app public docs scripts) do (
+-  robocopy "%SOURCE%%%D" "%DEST%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+-  if errorlevel 8 goto :copyerror
+-)
+-
+-for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
+-  if exist "%SOURCE%%%F" copy /Y "%SOURCE%%%F" "%DEST%\%%F" >nul
+-)
+-
+-if not exist "%DEST%\GBH-VERSION.txt" goto :copyerror
+-findstr /C:"Version: 7.5.0" "%DEST%\GBH-VERSION.txt" >nul
+-if errorlevel 1 goto :copyerror
+-
+-echo.
+-echo V7.5.0 was copied successfully.
+-echo Your .git folder, .env.local, node_modules, and .next were preserved.
+-echo.
+-echo Git should show changed files below:
+-where git >nul 2>&1
+-if errorlevel 1 (
+-  echo Git command was not found here. Open GitHub Desktop to view the changes.
+-) else (
+-  git -C "%DEST%" status --short
+-  echo.
+-  git -C "%DEST%" status -sb
+-)
+-
+-echo.
+-echo Next steps:
+-echo 1. Open GitHub Desktop.
+-echo 2. Commit: Grace Before Hustle V7.5.0 mobile foundation repair
+-echo 3. Push origin.
+-echo 4. Confirm the Vercel deployment becomes Ready.
+-echo 5. Open My Life Builder and confirm Version 7.5.0 appears at the bottom.
+-echo.
+-pause
+-exit /b 0
+-
+-:copyerror
+-echo.
+-echo Windows could not finish installing V7.5.0.
+-echo The safety backup remains at:
+-echo %BACKUP%
+-echo Send a screenshot of this window before trying again.
+-echo.
+-pause
+-exit /b 1
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/README.md /mnt/data/gbh751_work/README.md
+--- /mnt/data/gbh750_original/README.md	2026-08-03 04:39:47.000000000 +0000
++++ /mnt/data/gbh751_work/README.md	2026-08-03 05:11:14.503612907 +0000
+@@ -1,33 +1,13 @@
+-# Grace Before Hustle V7.5.0
++# Grace Before Hustle V7.5.1
+ 
+-A faith-first, customizable life-management website built with Next.js.
++Faith-first life operating system foundation.
+ 
+-## V7.5.0 focus
++## V7.5.1 focus
+ 
+-- Clean mobile dashboard header: logo, menu, search, notifications, and favorites only
+-- No legacy rank, points, streak, or duplicate mobile branding in the active source
+-- Stable five-item mobile navigation
+-- Routine task completion, favorites, icon selection, editing, reordering, and deletion
+-- Automatic local saving for routines and module edits
+-- Guarded automatic page recovery before showing an error fallback
+-- Working dashboard cards and module routes
+-- A visible version stamp in My Life Builder for deployment verification
++- True overlay sidebar on phones and tablets
++- Mobile landscape width repair
++- Orientation-safe drawer behavior
++- Viewport-safe dashboard cards and routine tabs
++- Visible release verification in My Life Builder
+ 
+-## Install into the GitHub-connected project
+-
+-Extract the ZIP and double-click `INSTALL-INTO-GITHUB-V7.5.bat`. The installer makes a safety backup of the current source folders, fully replaces the application source, and prints `git status` so you can confirm GitHub detects the update.
+-
+-## Verify locally
+-
+-```text
+-npm.cmd install
+-npm.cmd run verify
+-npm.cmd run build
+-npm.cmd run dev
+-```
+-
+-Open `http://localhost:3000`.
+-
+-## OpenAI environment
+-
+-Copy `.env.example` to `.env.local` and place the real server-only OpenAI key in `.env.local`. Never commit `.env.local`.
++Run `npm.cmd run verify` to perform the source and release checks.
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/START-HERE.txt /mnt/data/gbh751_work/START-HERE.txt
+--- /mnt/data/gbh750_original/START-HERE.txt	2026-08-03 04:39:47.000000000 +0000
++++ /mnt/data/gbh751_work/START-HERE.txt	2026-08-03 05:11:14.503612907 +0000
+@@ -1,12 +1,9 @@
+-GRACE BEFORE HUSTLE V7.5.0 — MOBILE FOUNDATION REPAIR
++GRACE BEFORE HUSTLE V7.5.1 — MOBILE LANDSCAPE & SIDEBAR FIX
+ 
+ 1. Extract this ZIP.
+-2. Double-click INSTALL-INTO-GITHUB-V7.5.bat.
+-3. The installer backs up and replaces the source in Documents\GitHub\grace-before-hustle.
+-4. Confirm the installer ends by showing Git changes.
+-5. Open GitHub Desktop, commit, and push.
+-6. In Vercel, confirm the new deployment is Ready.
+-7. Open My Life Builder and look for Version 7.5.0 to confirm the live site updated.
+-
+-Suggested commit message:
+-Grace Before Hustle V7.5.0 mobile foundation repair
++2. Double-click INSTALL-INTO-GITHUB-V7.5.1.bat.
++3. Open GitHub Desktop and confirm changed files appear.
++4. Commit: Grace Before Hustle V7.5.1 mobile landscape and sidebar fix
++5. Push origin and wait for Vercel to show Ready.
++6. Test the dashboard in portrait and landscape, with the sidebar open and closed.
++7. Open My Life Builder and confirm Version 7.5.1 appears at the bottom.
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/app/components/DashboardHome.js /mnt/data/gbh751_work/app/components/DashboardHome.js
+--- /mnt/data/gbh750_original/app/components/DashboardHome.js	2026-08-03 04:39:47.000000000 +0000
++++ /mnt/data/gbh751_work/app/components/DashboardHome.js	2026-08-03 05:11:14.499612907 +0000
+@@ -270,6 +270,21 @@
+   }, [toast]);
+ 
+   useEffect(() => {
++    const mobileLayout = window.matchMedia("(max-width: 1024px)");
++    const closeDrawerForLayoutChange = () => setMenuOpen(false);
++
++    window.addEventListener("orientationchange", closeDrawerForLayoutChange);
++    if (mobileLayout.addEventListener) mobileLayout.addEventListener("change", closeDrawerForLayoutChange);
++    else mobileLayout.addListener(closeDrawerForLayoutChange);
++
++    return () => {
++      window.removeEventListener("orientationchange", closeDrawerForLayoutChange);
++      if (mobileLayout.removeEventListener) mobileLayout.removeEventListener("change", closeDrawerForLayoutChange);
++      else mobileLayout.removeListener(closeDrawerForLayoutChange);
++    };
++  }, []);
++
++  useEffect(() => {
+     const timer = window.setInterval(() => {
+       setSuggestionIndex((current) => (current + 1) % graceAiSuggestions.length);
+     }, 2600);
+@@ -430,7 +445,7 @@
+   const profileInitial = profile.preferredName?.trim()?.[0]?.toUpperCase() || "G";
+ 
+   return (
+-    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.0">
++    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.1">
+       <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}>
+         <div className={styles.brandBlock}>
+           <Image src="/grace-mark.png" width={92} height={92} alt="" className={styles.brandMark} priority />
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/app/components/DashboardHome.module.css /mnt/data/gbh751_work/app/components/DashboardHome.module.css
+--- /mnt/data/gbh750_original/app/components/DashboardHome.module.css	2026-08-03 04:39:47.000000000 +0000
++++ /mnt/data/gbh751_work/app/components/DashboardHome.module.css	2026-08-03 05:11:14.499612907 +0000
+@@ -1210,3 +1210,176 @@
+   .heroGrid, .primaryGrid, .leftStack, .routineCard, .focusSection, .quickSection { width: 100%; max-width: 100%; }
+   .dateCard, .progressCard, .aiCard, .routineCard, .focusSection, .quickSection, .quoteBar { min-width: 0; }
+ }
++
++
++/* V7.5.1 — mobile landscape drawer and width repair */
++.mainColumn,
++.dashboard,
++.heroGrid,
++.primaryGrid,
++.leftStack,
++.routineCard,
++.focusSection,
++.quickSection {
++  min-width: 0;
++}
++
++@media (max-width: 1024px) {
++  .appShell {
++    width: 100%;
++    max-width: 100%;
++    overflow-x: hidden;
++  }
++
++  .sidebar {
++    inset: 0 auto 0 0;
++    width: min(82vw, 320px);
++    max-width: calc(100vw - 44px);
++    height: 100dvh;
++    transform: translate3d(-105%, 0, 0);
++    transition: transform 220ms ease;
++    overscroll-behavior: contain;
++    box-shadow: 24px 0 70px rgba(8, 9, 7, 0.32);
++  }
++
++  .sidebarOpen {
++    transform: translate3d(0, 0, 0);
++  }
++
++  .backdrop {
++    position: fixed;
++    inset: 0;
++    z-index: 65;
++    display: block;
++    width: 100%;
++    height: 100dvh;
++    padding: 0;
++    border: 0;
++    background: rgba(13, 14, 12, 0.52);
++    backdrop-filter: blur(2px);
++  }
++
++  .mainColumn {
++    width: 100%;
++    max-width: 100%;
++    margin-left: 0;
++    overflow-x: hidden;
++  }
++
++  .topbar {
++    width: 100%;
++    grid-template-columns: 42px minmax(0, 1fr) auto;
++    gap: 8px;
++  }
++
++  .mobileBrand {
++    display: flex;
++    min-width: 0;
++    overflow: hidden;
++  }
++
++  .mobileBrand span {
++    overflow: hidden;
++    text-overflow: ellipsis;
++    white-space: nowrap;
++  }
++
++  .topActions {
++    min-width: 0;
++    justify-self: end;
++  }
++
++  .dashboard {
++    width: 100%;
++    max-width: 100%;
++    margin-inline: 0;
++    overflow-x: hidden;
++  }
++
++  .heroGrid,
++  .primaryGrid,
++  .quickGrid,
++  .focusGrid {
++    width: 100%;
++    max-width: 100%;
++  }
++
++  .routineCard {
++    width: 100%;
++    max-width: 100%;
++    overflow: hidden;
++  }
++
++  .routineTabs {
++    width: 100%;
++    max-width: 100%;
++    margin-right: 0;
++    overscroll-behavior-inline: contain;
++  }
++
++  .progressCard,
++  .aiCard,
++  .dateCard,
++  .focusSection,
++  .quickSection,
++  .quoteBar {
++    width: 100%;
++    max-width: 100%;
++  }
++}
++
++@media (max-width: 1024px) and (orientation: landscape) {
++  .sidebar {
++    width: min(72vw, 310px);
++    max-width: calc(100vw - 56px);
++  }
++
++  .brandBlock {
++    padding: 14px 18px 12px;
++  }
++
++  .brandMark {
++    width: 54px;
++    height: 54px;
++  }
++
++  .brandName {
++    font-size: .9rem;
++  }
++
++  .brandScript {
++    font-size: 1.28rem;
++  }
++
++  .brandTagline {
++    margin-top: 7px;
++    font-size: .48rem;
++  }
++
++  .sidebarNav {
++    padding-top: 10px;
++  }
++
++  .navItem {
++    min-height: 43px;
++  }
++
++  .sidebarEncouragement {
++    display: none;
++  }
++
++  .profileBlock {
++    margin-top: auto;
++    padding: 12px 16px;
++  }
++
++  .topbar {
++    min-height: 58px;
++    height: 58px;
++    padding: 6px 12px;
++  }
++
++  .dashboard {
++    padding: 22px 18px 96px;
++  }
++}
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/app/globals.css /mnt/data/gbh751_work/app/globals.css
+--- /mnt/data/gbh750_original/app/globals.css	2026-08-03 04:39:47.000000000 +0000
++++ /mnt/data/gbh751_work/app/globals.css	2026-08-03 05:11:14.499612907 +0000
+@@ -1875,3 +1875,68 @@
+   .editorSection { overflow: hidden; }
+   .releaseStamp { padding-bottom: 4px; }
+ }
++
++
++/* V7.5.1 — landscape-safe application shell */
++html,
++body {
++  width: 100%;
++  max-width: 100%;
++  overflow-x: hidden;
++}
++
++.appPageShell,
++.pageWrap,
++.brandHeader,
++.appNav {
++  max-width: 100%;
++}
++
++@media (max-width: 1024px) {
++  .brandHeader {
++    width: 100%;
++  }
++
++  .headerMenuButton {
++    display: grid;
++  }
++
++  .topNav {
++    position: absolute;
++    top: calc(100% + 1px);
++    right: 16px;
++    width: min(320px, calc(100vw - 32px));
++    max-height: min(72dvh, 620px);
++    display: none;
++    overflow-y: auto;
++    overscroll-behavior: contain;
++  }
++
++  .topNav.open {
++    display: grid;
++  }
++
++  .pageWrap,
++  .focusHubWrap,
++  .routineEditor,
++  .settingsCard,
++  .moduleCard {
++    min-width: 0;
++  }
++}
++
++@media (max-width: 1024px) and (orientation: landscape) {
++  .brandHeader {
++    min-height: 62px;
++    padding-block: 7px;
++  }
++
++  .brandMark {
++    width: 42px;
++    height: 42px;
++  }
++
++  .pageWrap {
++    padding-top: 26px;
++  }
++}
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/app/lib/version.js /mnt/data/gbh751_work/app/lib/version.js
+--- /mnt/data/gbh750_original/app/lib/version.js	2026-08-03 04:39:47.000000000 +0000
++++ /mnt/data/gbh751_work/app/lib/version.js	2026-08-03 05:11:14.503612907 +0000
+@@ -1,3 +1,3 @@
+-export const APP_VERSION = "7.5.0";
+-export const RELEASE_NAME = "Mobile Foundation Repair";
++export const APP_VERSION = "7.5.1";
++export const RELEASE_NAME = "Mobile Landscape & Sidebar Fix";
+ export const RELEASE_DATE = "2026-08-03";
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/docs/GBH-V7.5.1.patch /mnt/data/gbh751_work/docs/GBH-V7.5.1.patch
+--- /mnt/data/gbh750_original/docs/GBH-V7.5.1.patch	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/gbh751_work/docs/GBH-V7.5.1.patch	2026-08-03 05:11:48.847613577 +0000
+@@ -0,0 +1,572 @@
++diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/GBH-VERSION.txt /mnt/data/gbh751_work/GBH-VERSION.txt
++--- /mnt/data/gbh750_original/GBH-VERSION.txt	2026-08-03 04:39:47.000000000 +0000
+++++ /mnt/data/gbh751_work/GBH-VERSION.txt	2026-08-03 05:11:14.503612907 +0000
++@@ -1,6 +1,6 @@
++ GRACE BEFORE HUSTLE
++-Version: 7.5.0
++-Release: Mobile Foundation Repair
+++Version: 7.5.1
+++Release: Mobile Landscape & Sidebar Fix
++ Date: 2026-08-03
++ 
++ This file intentionally changes with every release so GitHub Desktop can verify that a new package was installed.
++diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/INSTALL-INTO-GITHUB-V7.5.1.bat /mnt/data/gbh751_work/INSTALL-INTO-GITHUB-V7.5.1.bat
++--- /mnt/data/gbh750_original/INSTALL-INTO-GITHUB-V7.5.1.bat	1970-01-01 00:00:00.000000000 +0000
+++++ /mnt/data/gbh751_work/INSTALL-INTO-GITHUB-V7.5.1.bat	2026-08-03 05:11:42.099613445 +0000
++@@ -0,0 +1,94 @@
+++@echo off
+++setlocal EnableExtensions
+++set "SOURCE=%~dp0"
+++set "DEST=%USERPROFILE%\OneDrive\Documents\GitHub\grace-before-hustle"
+++set "BACKUP=%USERPROFILE%\OneDrive\Documents\GBH-Backups\before-v7.5.1"
+++
+++if not exist "%DEST%\package.json" (
+++  set "DEST=%USERPROFILE%\Documents\GitHub\grace-before-hustle"
+++  set "BACKUP=%USERPROFILE%\Documents\GBH-Backups\before-v7.5.1"
+++)
+++
+++if not exist "%DEST%\package.json" (
+++  echo.
+++  echo The GitHub-connected Grace Before Hustle folder was not found.
+++  echo Open GitHub Desktop, choose Repository then Show in Explorer,
+++  echo and confirm the project is named grace-before-hustle.
+++  echo.
+++  pause
+++  exit /b 1
+++)
+++
+++if not exist "%SOURCE%GBH-VERSION.txt" (
+++  echo.
+++  echo This release is incomplete because GBH-VERSION.txt is missing.
+++  echo Download and extract the V7.5.1 ZIP again.
+++  echo.
+++  pause
+++  exit /b 1
+++)
+++
+++echo.
+++echo Grace Before Hustle V7.5.1
+++echo Installing into:
+++echo %DEST%
+++echo.
+++echo Creating a safety backup at:
+++echo %BACKUP%
+++
+++if not exist "%BACKUP%" mkdir "%BACKUP%" >nul 2>&1
+++for %%D in (app public docs scripts) do (
+++  if exist "%DEST%\%%D" robocopy "%DEST%\%%D" "%BACKUP%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+++)
+++for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
+++  if exist "%DEST%\%%F" copy /Y "%DEST%\%%F" "%BACKUP%\%%F" >nul
+++)
+++
+++echo Replacing application source...
+++for %%D in (app public docs scripts) do (
+++  robocopy "%SOURCE%%%D" "%DEST%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+++  if errorlevel 8 goto :copyerror
+++)
+++
+++for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
+++  if exist "%SOURCE%%%F" copy /Y "%SOURCE%%%F" "%DEST%\%%F" >nul
+++)
+++
+++if not exist "%DEST%\GBH-VERSION.txt" goto :copyerror
+++findstr /C:"Version: 7.5.1" "%DEST%\GBH-VERSION.txt" >nul
+++if errorlevel 1 goto :copyerror
+++
+++echo.
+++echo V7.5.1 was copied successfully.
+++echo Your .git folder, .env.local, node_modules, and .next were preserved.
+++echo.
+++echo Git should show changed files below:
+++where git >nul 2>&1
+++if errorlevel 1 (
+++  echo Git command was not found here. Open GitHub Desktop to view the changes.
+++) else (
+++  git -C "%DEST%" status --short
+++  echo.
+++  git -C "%DEST%" status -sb
+++)
+++
+++echo.
+++echo Next steps:
+++echo 1. Open GitHub Desktop.
+++echo 2. Commit: Grace Before Hustle V7.5.1 mobile landscape and sidebar fix
+++echo 3. Push origin.
+++echo 4. Confirm the Vercel deployment becomes Ready.
+++echo 5. Open My Life Builder and confirm Version 7.5.1 appears at the bottom.
+++echo.
+++pause
+++exit /b 0
+++
+++:copyerror
+++echo.
+++echo Windows could not finish installing V7.5.1.
+++echo The safety backup remains at:
+++echo %BACKUP%
+++echo Send a screenshot of this window before trying again.
+++echo.
+++pause
+++exit /b 1
++diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/INSTALL-INTO-GITHUB-V7.5.bat /mnt/data/gbh751_work/INSTALL-INTO-GITHUB-V7.5.bat
++--- /mnt/data/gbh750_original/INSTALL-INTO-GITHUB-V7.5.bat	2026-08-03 04:40:09.000000000 +0000
+++++ /mnt/data/gbh751_work/INSTALL-INTO-GITHUB-V7.5.bat	1970-01-01 00:00:00.000000000 +0000
++@@ -1,94 +0,0 @@
++-@echo off
++-setlocal EnableExtensions
++-set "SOURCE=%~dp0"
++-set "DEST=%USERPROFILE%\OneDrive\Documents\GitHub\grace-before-hustle"
++-set "BACKUP=%USERPROFILE%\OneDrive\Documents\GBH-Backups\before-v7.5.0"
++-
++-if not exist "%DEST%\package.json" (
++-  set "DEST=%USERPROFILE%\Documents\GitHub\grace-before-hustle"
++-  set "BACKUP=%USERPROFILE%\Documents\GBH-Backups\before-v7.5.0"
++-)
++-
++-if not exist "%DEST%\package.json" (
++-  echo.
++-  echo The GitHub-connected Grace Before Hustle folder was not found.
++-  echo Open GitHub Desktop, choose Repository then Show in Explorer,
++-  echo and confirm the project is named grace-before-hustle.
++-  echo.
++-  pause
++-  exit /b 1
++-)
++-
++-if not exist "%SOURCE%GBH-VERSION.txt" (
++-  echo.
++-  echo This release is incomplete because GBH-VERSION.txt is missing.
++-  echo Download and extract the V7.5.0 ZIP again.
++-  echo.
++-  pause
++-  exit /b 1
++-)
++-
++-echo.
++-echo Grace Before Hustle V7.5.0
++-echo Installing into:
++-echo %DEST%
++-echo.
++-echo Creating a safety backup at:
++-echo %BACKUP%
++-
++-if not exist "%BACKUP%" mkdir "%BACKUP%" >nul 2>&1
++-for %%D in (app public docs scripts) do (
++-  if exist "%DEST%\%%D" robocopy "%DEST%\%%D" "%BACKUP%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
++-)
++-for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
++-  if exist "%DEST%\%%F" copy /Y "%DEST%\%%F" "%BACKUP%\%%F" >nul
++-)
++-
++-echo Replacing application source...
++-for %%D in (app public docs scripts) do (
++-  robocopy "%SOURCE%%%D" "%DEST%\%%D" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
++-  if errorlevel 8 goto :copyerror
++-)
++-
++-for %%F in (package.json next.config.mjs .gitignore .env.example README.md START-HERE.txt GBH-VERSION.txt) do (
++-  if exist "%SOURCE%%%F" copy /Y "%SOURCE%%%F" "%DEST%\%%F" >nul
++-)
++-
++-if not exist "%DEST%\GBH-VERSION.txt" goto :copyerror
++-findstr /C:"Version: 7.5.0" "%DEST%\GBH-VERSION.txt" >nul
++-if errorlevel 1 goto :copyerror
++-
++-echo.
++-echo V7.5.0 was copied successfully.
++-echo Your .git folder, .env.local, node_modules, and .next were preserved.
++-echo.
++-echo Git should show changed files below:
++-where git >nul 2>&1
++-if errorlevel 1 (
++-  echo Git command was not found here. Open GitHub Desktop to view the changes.
++-) else (
++-  git -C "%DEST%" status --short
++-  echo.
++-  git -C "%DEST%" status -sb
++-)
++-
++-echo.
++-echo Next steps:
++-echo 1. Open GitHub Desktop.
++-echo 2. Commit: Grace Before Hustle V7.5.0 mobile foundation repair
++-echo 3. Push origin.
++-echo 4. Confirm the Vercel deployment becomes Ready.
++-echo 5. Open My Life Builder and confirm Version 7.5.0 appears at the bottom.
++-echo.
++-pause
++-exit /b 0
++-
++-:copyerror
++-echo.
++-echo Windows could not finish installing V7.5.0.
++-echo The safety backup remains at:
++-echo %BACKUP%
++-echo Send a screenshot of this window before trying again.
++-echo.
++-pause
++-exit /b 1
++diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/README.md /mnt/data/gbh751_work/README.md
++--- /mnt/data/gbh750_original/README.md	2026-08-03 04:39:47.000000000 +0000
+++++ /mnt/data/gbh751_work/README.md	2026-08-03 05:11:14.503612907 +0000
++@@ -1,33 +1,13 @@
++-# Grace Before Hustle V7.5.0
+++# Grace Before Hustle V7.5.1
++ 
++-A faith-first, customizable life-management website built with Next.js.
+++Faith-first life operating system foundation.
++ 
++-## V7.5.0 focus
+++## V7.5.1 focus
++ 
++-- Clean mobile dashboard header: logo, menu, search, notifications, and favorites only
++-- No legacy rank, points, streak, or duplicate mobile branding in the active source
++-- Stable five-item mobile navigation
++-- Routine task completion, favorites, icon selection, editing, reordering, and deletion
++-- Automatic local saving for routines and module edits
++-- Guarded automatic page recovery before showing an error fallback
++-- Working dashboard cards and module routes
++-- A visible version stamp in My Life Builder for deployment verification
+++- True overlay sidebar on phones and tablets
+++- Mobile landscape width repair
+++- Orientation-safe drawer behavior
+++- Viewport-safe dashboard cards and routine tabs
+++- Visible release verification in My Life Builder
++ 
++-## Install into the GitHub-connected project
++-
++-Extract the ZIP and double-click `INSTALL-INTO-GITHUB-V7.5.bat`. The installer makes a safety backup of the current source folders, fully replaces the application source, and prints `git status` so you can confirm GitHub detects the update.
++-
++-## Verify locally
++-
++-```text
++-npm.cmd install
++-npm.cmd run verify
++-npm.cmd run build
++-npm.cmd run dev
++-```
++-
++-Open `http://localhost:3000`.
++-
++-## OpenAI environment
++-
++-Copy `.env.example` to `.env.local` and place the real server-only OpenAI key in `.env.local`. Never commit `.env.local`.
+++Run `npm.cmd run verify` to perform the source and release checks.
++diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/START-HERE.txt /mnt/data/gbh751_work/START-HERE.txt
++--- /mnt/data/gbh750_original/START-HERE.txt	2026-08-03 04:39:47.000000000 +0000
+++++ /mnt/data/gbh751_work/START-HERE.txt	2026-08-03 05:11:14.503612907 +0000
++@@ -1,12 +1,9 @@
++-GRACE BEFORE HUSTLE V7.5.0 — MOBILE FOUNDATION REPAIR
+++GRACE BEFORE HUSTLE V7.5.1 — MOBILE LANDSCAPE & SIDEBAR FIX
++ 
++ 1. Extract this ZIP.
++-2. Double-click INSTALL-INTO-GITHUB-V7.5.bat.
++-3. The installer backs up and replaces the source in Documents\GitHub\grace-before-hustle.
++-4. Confirm the installer ends by showing Git changes.
++-5. Open GitHub Desktop, commit, and push.
++-6. In Vercel, confirm the new deployment is Ready.
++-7. Open My Life Builder and look for Version 7.5.0 to confirm the live site updated.
++-
++-Suggested commit message:
++-Grace Before Hustle V7.5.0 mobile foundation repair
+++2. Double-click INSTALL-INTO-GITHUB-V7.5.1.bat.
+++3. Open GitHub Desktop and confirm changed files appear.
+++4. Commit: Grace Before Hustle V7.5.1 mobile landscape and sidebar fix
+++5. Push origin and wait for Vercel to show Ready.
+++6. Test the dashboard in portrait and landscape, with the sidebar open and closed.
+++7. Open My Life Builder and confirm Version 7.5.1 appears at the bottom.
++diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/app/components/DashboardHome.js /mnt/data/gbh751_work/app/components/DashboardHome.js
++--- /mnt/data/gbh750_original/app/components/DashboardHome.js	2026-08-03 04:39:47.000000000 +0000
+++++ /mnt/data/gbh751_work/app/components/DashboardHome.js	2026-08-03 05:11:14.499612907 +0000
++@@ -270,6 +270,21 @@
++   }, [toast]);
++ 
++   useEffect(() => {
+++    const mobileLayout = window.matchMedia("(max-width: 1024px)");
+++    const closeDrawerForLayoutChange = () => setMenuOpen(false);
+++
+++    window.addEventListener("orientationchange", closeDrawerForLayoutChange);
+++    if (mobileLayout.addEventListener) mobileLayout.addEventListener("change", closeDrawerForLayoutChange);
+++    else mobileLayout.addListener(closeDrawerForLayoutChange);
+++
+++    return () => {
+++      window.removeEventListener("orientationchange", closeDrawerForLayoutChange);
+++      if (mobileLayout.removeEventListener) mobileLayout.removeEventListener("change", closeDrawerForLayoutChange);
+++      else mobileLayout.removeListener(closeDrawerForLayoutChange);
+++    };
+++  }, []);
+++
+++  useEffect(() => {
++     const timer = window.setInterval(() => {
++       setSuggestionIndex((current) => (current + 1) % graceAiSuggestions.length);
++     }, 2600);
++@@ -430,7 +445,7 @@
++   const profileInitial = profile.preferredName?.trim()?.[0]?.toUpperCase() || "G";
++ 
++   return (
++-    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.0">
+++    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.1">
++       <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}>
++         <div className={styles.brandBlock}>
++           <Image src="/grace-mark.png" width={92} height={92} alt="" className={styles.brandMark} priority />
++diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/app/components/DashboardHome.module.css /mnt/data/gbh751_work/app/components/DashboardHome.module.css
++--- /mnt/data/gbh750_original/app/components/DashboardHome.module.css	2026-08-03 04:39:47.000000000 +0000
+++++ /mnt/data/gbh751_work/app/components/DashboardHome.module.css	2026-08-03 05:11:14.499612907 +0000
++@@ -1210,3 +1210,176 @@
++   .heroGrid, .primaryGrid, .leftStack, .routineCard, .focusSection, .quickSection { width: 100%; max-width: 100%; }
++   .dateCard, .progressCard, .aiCard, .routineCard, .focusSection, .quickSection, .quoteBar { min-width: 0; }
++ }
+++
+++
+++/* V7.5.1 — mobile landscape drawer and width repair */
+++.mainColumn,
+++.dashboard,
+++.heroGrid,
+++.primaryGrid,
+++.leftStack,
+++.routineCard,
+++.focusSection,
+++.quickSection {
+++  min-width: 0;
+++}
+++
+++@media (max-width: 1024px) {
+++  .appShell {
+++    width: 100%;
+++    max-width: 100%;
+++    overflow-x: hidden;
+++  }
+++
+++  .sidebar {
+++    inset: 0 auto 0 0;
+++    width: min(82vw, 320px);
+++    max-width: calc(100vw - 44px);
+++    height: 100dvh;
+++    transform: translate3d(-105%, 0, 0);
+++    transition: transform 220ms ease;
+++    overscroll-behavior: contain;
+++    box-shadow: 24px 0 70px rgba(8, 9, 7, 0.32);
+++  }
+++
+++  .sidebarOpen {
+++    transform: translate3d(0, 0, 0);
+++  }
+++
+++  .backdrop {
+++    position: fixed;
+++    inset: 0;
+++    z-index: 65;
+++    display: block;
+++    width: 100%;
+++    height: 100dvh;
+++    padding: 0;
+++    border: 0;
+++    background: rgba(13, 14, 12, 0.52);
+++    backdrop-filter: blur(2px);
+++  }
+++
+++  .mainColumn {
+++    width: 100%;
+++    max-width: 100%;
+++    margin-left: 0;
+++    overflow-x: hidden;
+++  }
+++
+++  .topbar {
+++    width: 100%;
+++    grid-template-columns: 42px minmax(0, 1fr) auto;
+++    gap: 8px;
+++  }
+++
+++  .mobileBrand {
+++    display: flex;
+++    min-width: 0;
+++    overflow: hidden;
+++  }
+++
+++  .mobileBrand span {
+++    overflow: hidden;
+++    text-overflow: ellipsis;
+++    white-space: nowrap;
+++  }
+++
+++  .topActions {
+++    min-width: 0;
+++    justify-self: end;
+++  }
+++
+++  .dashboard {
+++    width: 100%;
+++    max-width: 100%;
+++    margin-inline: 0;
+++    overflow-x: hidden;
+++  }
+++
+++  .heroGrid,
+++  .primaryGrid,
+++  .quickGrid,
+++  .focusGrid {
+++    width: 100%;
+++    max-width: 100%;
+++  }
+++
+++  .routineCard {
+++    width: 100%;
+++    max-width: 100%;
+++    overflow: hidden;
+++  }
+++
+++  .routineTabs {
+++    width: 100%;
+++    max-width: 100%;
+++    margin-right: 0;
+++    overscroll-behavior-inline: contain;
+++  }
+++
+++  .progressCard,
+++  .aiCard,
+++  .dateCard,
+++  .focusSection,
+++  .quickSection,
+++  .quoteBar {
+++    width: 100%;
+++    max-width: 100%;
+++  }
+++}
+++
+++@media (max-width: 1024px) and (orientation: landscape) {
+++  .sidebar {
+++    width: min(72vw, 310px);
+++    max-width: calc(100vw - 56px);
+++  }
+++
+++  .brandBlock {
+++    padding: 14px 18px 12px;
+++  }
+++
+++  .brandMark {
+++    width: 54px;
+++    height: 54px;
+++  }
+++
+++  .brandName {
+++    font-size: .9rem;
+++  }
+++
+++  .brandScript {
+++    font-size: 1.28rem;
+++  }
+++
+++  .brandTagline {
+++    margin-top: 7px;
+++    font-size: .48rem;
+++  }
+++
+++  .sidebarNav {
+++    padding-top: 10px;
+++  }
+++
+++  .navItem {
+++    min-height: 43px;
+++  }
+++
+++  .sidebarEncouragement {
+++    display: none;
+++  }
+++
+++  .profileBlock {
+++    margin-top: auto;
+++    padding: 12px 16px;
+++  }
+++
+++  .topbar {
+++    min-height: 58px;
+++    height: 58px;
+++    padding: 6px 12px;
+++  }
+++
+++  .dashboard {
+++    padding: 22px 18px 96px;
+++  }
+++}
++diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/app/globals.css /mnt/data/gbh751_work/app/globals.css
++--- /mnt/data/gbh750_original/app/globals.css	2026-08-03 04:39:47.000000000 +0000
+++++ /mnt/data/gbh751_work/app/globals.css	2026-08-03 05:11:14.499612907 +0000
++@@ -1875,3 +1875,68 @@
++   .editorSection { overflow: hidden; }
++   .releaseStamp { padding-bottom: 4px; }
++ }
+++
+++
+++/* V7.5.1 — landscape-safe application shell */
+++html,
+++body {
+++  width: 100%;
+++  max-width: 100%;
+++  overflow-x: hidden;
+++}
+++
+++.appPageShell,
+++.pageWrap,
+++.brandHeader,
+++.appNav {
+++  max-width: 100%;
+++}
+++
+++@media (max-width: 1024px) {
+++  .brandHeader {
+++    width: 100%;
+++  }
+++
+++  .headerMenuButton {
+++    display: grid;
+++  }
+++
+++  .topNav {
+++    position: absolute;
+++    top: calc(100% + 1px);
+++    right: 16px;
+++    width: min(320px, calc(100vw - 32px));
+++    max-height: min(72dvh, 620px);
+++    display: none;
+++    overflow-y: auto;
+++    overscroll-behavior: contain;
+++  }
+++
+++  .topNav.open {
+++    display: grid;
+++  }
+++
+++  .pageWrap,
+++  .focusHubWrap,
+++  .routineEditor,
+++  .settingsCard,
+++  .moduleCard {
+++    min-width: 0;
+++  }
+++}
+++
+++@media (max-width: 1024px) and (orientation: landscape) {
+++  .brandHeader {
+++    min-height: 62px;
+++    padding-block: 7px;
+++  }
+++
+++  .brandMark {
+++    width: 42px;
+++    height: 42px;
+++  }
+++
+++  .pageWrap {
+++    padding-top: 26px;
+++  }
+++}
++diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/app/lib/version.js /mnt/data/gbh751_work/app/lib/version.js
++--- /mnt/data/gbh750_original/app/lib/version.js	2026-08-03 04:39:47.000000000 +0000
+++++ /mnt/data/gbh751_work/app/lib/version.js	2026-08-03 05:11:14.503612907 +0000
++@@ -1,3 +1,3 @@
++-export const APP_VERSION = "7.5.0";
++-export const RELEASE_NAME = "Mobile Foundation Repair";
+++export const APP_VERSION = "7.5.1";
+++export const RELEASE_NAME = "Mobile Landscape & Sidebar Fix";
++ export const RELEASE_DATE = "2026-08-03";
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/docs/RELEASE-NOTES-V7.5.1.md /mnt/data/gbh751_work/docs/RELEASE-NOTES-V7.5.1.md
+--- /mnt/data/gbh750_original/docs/RELEASE-NOTES-V7.5.1.md	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/gbh751_work/docs/RELEASE-NOTES-V7.5.1.md	2026-08-03 05:11:14.503612907 +0000
+@@ -0,0 +1,18 @@
++# Grace Before Hustle V7.5.1 — Mobile Landscape & Sidebar Fix
++
++## Fixed
++
++- Dashboard sidebar is now a true overlay drawer on phones and tablets through 1024px wide.
++- Landscape mode no longer leaves a desktop sidebar margin or pushes dashboard content off-screen.
++- Drawer width is limited to the available viewport and remains scrollable vertically.
++- Drawer closes after navigation and whenever the device orientation or responsive breakpoint changes.
++- Dashboard cards, routine tabs, Today’s Progress, and page content remain within the viewport.
++- Horizontal page scrolling is blocked while routine tabs retain their own intentional horizontal scrolling.
++- Compact landscape spacing keeps the drawer usable on shorter screens.
++
++## Mobile verification states
++
++1. Portrait with drawer closed.
++2. Portrait with drawer open.
++3. Landscape with drawer closed.
++4. Landscape with drawer open.
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/package.json /mnt/data/gbh751_work/package.json
+--- /mnt/data/gbh750_original/package.json	2026-08-03 04:39:47.000000000 +0000
++++ /mnt/data/gbh751_work/package.json	2026-08-03 05:11:14.503612907 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "grace-before-hustle",
+-  "version": "7.5.0",
++  "version": "7.5.1",
+   "private": true,
+   "scripts": {
+     "dev": "next dev",
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/public/gbh-version.json /mnt/data/gbh751_work/public/gbh-version.json
+--- /mnt/data/gbh750_original/public/gbh-version.json	2026-08-03 04:39:47.000000000 +0000
++++ /mnt/data/gbh751_work/public/gbh-version.json	2026-08-03 05:11:14.503612907 +0000
+@@ -1,5 +1,5 @@
+ {
+-  "version": "7.5.0",
+-  "release": "Mobile Foundation Repair",
++  "version": "7.5.1",
++  "release": "Mobile Landscape & Sidebar Fix",
+   "date": "2026-08-03"
+ }
+diff -ruN '--exclude=docs/GBH-V7.5.0.patch' /mnt/data/gbh750_original/scripts/verify-release.mjs /mnt/data/gbh751_work/scripts/verify-release.mjs
+--- /mnt/data/gbh750_original/scripts/verify-release.mjs	2026-08-03 04:40:09.000000000 +0000
++++ /mnt/data/gbh751_work/scripts/verify-release.mjs	2026-08-03 05:11:14.503612907 +0000
+@@ -2,7 +2,7 @@
+ import path from "node:path";
+ 
+ const root = process.cwd();
+-const expectedVersion = "7.5.0";
++const expectedVersion = "7.5.1";
+ const failures = [];
+ 
+ function read(relative) {
+@@ -21,9 +21,15 @@
+ if (!versionText.includes(`Version: ${expectedVersion}`)) failures.push("GBH-VERSION.txt does not identify this release");
+ 
+ const dashboard = read("app/components/DashboardHome.js");
+-if (!dashboard.includes('data-gbh-version="7.5.0"')) failures.push("Dashboard release marker is missing");
++if (!dashboard.includes('data-gbh-version="7.5.1"')) failures.push("Dashboard release marker is missing");
+ if (!dashboard.includes("mobileBrand")) failures.push("Dashboard compact mobile brand is missing");
+ 
++
++const dashboardCss = read("app/components/DashboardHome.module.css");
++if (!dashboardCss.includes("V7.5.1 — mobile landscape drawer and width repair")) failures.push("Landscape drawer CSS is missing");
++if (!dashboardCss.includes("@media (max-width: 1024px) and (orientation: landscape)")) failures.push("Landscape media query is missing");
++if (!dashboard.includes("orientationchange")) failures.push("Orientation-change drawer reset is missing");
++
+ const appNav = read("app/components/AppNav.js");
+ const mobileItems = [...appNav.matchAll(/href:\s*"\//g)].length;
+ if (mobileItems !== 5) failures.push(`Mobile navigation contains ${mobileItems} items; expected 5`);

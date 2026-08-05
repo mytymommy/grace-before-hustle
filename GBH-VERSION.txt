@@ -1,6 +1,5 @@
-GRACE BEFORE HUSTLE
-Version: 7.5.0
-Release: Mobile Foundation Repair
-Date: 2026-08-03
+Grace Before Hustle
+Version: 7.5.2
+Release: Interaction & Autosave Polish
 
-This file intentionally changes with every release so GitHub Desktop can verify that a new package was installed.
+This release adds routine-tab scroll cues, active-tab centering, keyboard navigation, completion animations, routine completion celebration, and equal-height dashboard cards.

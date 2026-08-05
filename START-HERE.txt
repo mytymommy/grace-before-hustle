@@ -1,12 +1,11 @@
-GRACE BEFORE HUSTLE V7.5.0 — MOBILE FOUNDATION REPAIR
+GRACE BEFORE HUSTLE V7.5.2
+INTERACTION & AUTOSAVE POLISH
 
 1. Extract this ZIP.
-2. Double-click INSTALL-INTO-GITHUB-V7.5.bat.
-3. The installer backs up and replaces the source in Documents\GitHub\grace-before-hustle.
-4. Confirm the installer ends by showing Git changes.
-5. Open GitHub Desktop, commit, and push.
-6. In Vercel, confirm the new deployment is Ready.
-7. Open My Life Builder and look for Version 7.5.0 to confirm the live site updated.
+2. Double-click INSTALL-INTO-GITHUB-V7.5.2.bat.
+3. Open GitHub Desktop.
+4. Commit: Grace Before Hustle V7.5.2 interaction and autosave polish
+5. Push origin.
+6. Wait for Vercel to show Ready.
 
-Suggested commit message:
-Grace Before Hustle V7.5.0 mobile foundation repair
+Your .git folder, .env.local, node_modules, and .next are preserved.

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./DashboardHome.module.css";
 import Icon from "./Icon";
 import useLifeModules from "./useLifeModules";
@@ -188,6 +188,10 @@ export default function DashboardHome() {
   const [readNotificationIds, setReadNotificationIds] = useState([]);
   const [openAiConnected, setOpenAiConnected] = useState(null);
   const [selectedFocus, setSelectedFocus] = useState("Faith");
+  const [routineTabEdges, setRoutineTabEdges] = useState({ left: false, right: false });
+  const [celebratingRoutineId, setCelebratingRoutineId] = useState("");
+  const routineTabsRef = useRef(null);
+  const routineTabRefs = useRef(new Map());
   const { modules: lifeModules } = useLifeModules();
 
   useEffect(() => {
@@ -270,6 +274,21 @@ export default function DashboardHome() {
   }, [toast]);
 
   useEffect(() => {
+    const mobileLayout = window.matchMedia("(max-width: 1024px)");
+    const closeDrawerForLayoutChange = () => setMenuOpen(false);
+
+    window.addEventListener("orientationchange", closeDrawerForLayoutChange);
+    if (mobileLayout.addEventListener) mobileLayout.addEventListener("change", closeDrawerForLayoutChange);
+    else mobileLayout.addListener(closeDrawerForLayoutChange);
+
+    return () => {
+      window.removeEventListener("orientationchange", closeDrawerForLayoutChange);
+      if (mobileLayout.removeEventListener) mobileLayout.removeEventListener("change", closeDrawerForLayoutChange);
+      else mobileLayout.removeListener(closeDrawerForLayoutChange);
+    };
+  }, []);
+
+  useEffect(() => {
     const timer = window.setInterval(() => {
       setSuggestionIndex((current) => (current + 1) % graceAiSuggestions.length);
     }, 2600);
@@ -297,6 +316,38 @@ export default function DashboardHome() {
   const visibleFocusItems = useMemo(() => focusItems.filter((item) => item.title === "Faith" || lifestyleModules.some((module) => module.href === item.href)), [lifestyleModules]);
 
   const selectedBlock = visibleBlocks.find((block) => block.id === selectedBlockId) || visibleBlocks[0] || null;
+
+  useEffect(() => {
+    const strip = routineTabsRef.current;
+    if (!strip) return undefined;
+
+    const updateEdges = () => {
+      const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+      setRoutineTabEdges({
+        left: strip.scrollLeft > 8,
+        right: strip.scrollLeft < maxScroll - 8,
+      });
+    };
+
+    updateEdges();
+    strip.addEventListener("scroll", updateEdges, { passive: true });
+    window.addEventListener("resize", updateEdges);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateEdges) : null;
+    observer?.observe(strip);
+
+    return () => {
+      strip.removeEventListener("scroll", updateEdges);
+      window.removeEventListener("resize", updateEdges);
+      observer?.disconnect();
+    };
+  }, [visibleBlocks.length]);
+
+  useEffect(() => {
+    const activeTab = routineTabRefs.current.get(selectedBlockId);
+    if (!activeTab) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    activeTab.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest", inline: "center" });
+  }, [selectedBlockId]);
 
   const allTaskEntries = useMemo(() => visibleBlocks.flatMap((block) =>
     block.tasks.map((task, index) => ({ block, task, index, id: taskCompletionId(block.id, task, index) }))
@@ -373,7 +424,34 @@ export default function DashboardHome() {
 
   function toggleTask(block, task, index) {
     const id = taskCompletionId(block.id, task, index);
-    setCompletions((current) => ({ ...current, [id]: !current[id] }));
+    const nextValue = !Boolean(completions[id]);
+    const nextCompletions = { ...completions, [id]: nextValue };
+    setCompletions(nextCompletions);
+
+    const routineComplete = nextValue && block.tasks.length > 0 && block.tasks.every((item, itemIndex) =>
+      Boolean(nextCompletions[taskCompletionId(block.id, item, itemIndex)])
+    );
+
+    if (routineComplete) {
+      setCelebratingRoutineId(block.id);
+      setToast(`${block.title} complete — celebrate your consistency.`);
+      window.setTimeout(() => setCelebratingRoutineId(""), 1700);
+    }
+  }
+
+  function selectRoutineTab(event, index) {
+    const key = event.key;
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return;
+    event.preventDefault();
+    let nextIndex = index;
+    if (key === "ArrowLeft") nextIndex = Math.max(0, index - 1);
+    if (key === "ArrowRight") nextIndex = Math.min(visibleBlocks.length - 1, index + 1);
+    if (key === "Home") nextIndex = 0;
+    if (key === "End") nextIndex = visibleBlocks.length - 1;
+    const nextBlock = visibleBlocks[nextIndex];
+    if (!nextBlock) return;
+    setSelectedBlockId(nextBlock.id);
+    window.requestAnimationFrame(() => routineTabRefs.current.get(nextBlock.id)?.focus());
   }
 
   function resetSelectedRoutine() {
@@ -430,7 +508,7 @@ export default function DashboardHome() {
   const profileInitial = profile.preferredName?.trim()?.[0]?.toUpperCase() || "G";
 
   return (
-    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.0">
+    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.2">
       <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}>
         <div className={styles.brandBlock}>
           <Image src="/grace-mark.png" width={92} height={92} alt="" className={styles.brandMark} priority />
@@ -528,13 +606,25 @@ export default function DashboardHome() {
               </article>
             </div>
 
-            <article className={styles.routineCard}>
-              <div className={styles.routineTabs} role="tablist" aria-label="Daily routines">
-                {visibleBlocks.map((block) => (
-                  <button key={block.id} type="button" role="tab" aria-selected={block.id === selectedBlock?.id} className={block.id === selectedBlock?.id ? styles.routineTabActive : ""} onClick={() => setSelectedBlockId(block.id)}>
-                    {block.showIcon && <span>{block.icon}</span>}{block.title}
-                  </button>
-                ))}
+            <article className={`${styles.routineCard} ${celebratingRoutineId === selectedBlock?.id ? styles.routineCardComplete : ""}`}>
+              <div className={`${styles.routineTabsShell} ${routineTabEdges.left ? styles.routineTabsHasLeft : ""} ${routineTabEdges.right ? styles.routineTabsHasRight : ""}`}>
+                <div ref={routineTabsRef} className={styles.routineTabs} role="tablist" aria-label="Daily routines">
+                  {visibleBlocks.map((block, index) => (
+                    <button
+                      key={block.id}
+                      type="button"
+                      onClick={() => setSelectedBlockId(block.id)}
+                      onKeyDown={(event) => selectRoutineTab(event, index)}
+                      ref={(node) => { if (node) routineTabRefs.current.set(block.id, node); else routineTabRefs.current.delete(block.id); }}
+                      role="tab"
+                      aria-selected={block.id === selectedBlock?.id}
+                      tabIndex={block.id === selectedBlock?.id ? 0 : -1}
+                      className={block.id === selectedBlock?.id ? styles.routineTabActive : ""}
+                    >
+                      {block.showIcon && <span>{block.icon}</span>}{block.title}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {selectedBlock ? (
@@ -548,7 +638,7 @@ export default function DashboardHome() {
                   </div>
                   <div className={styles.routineList}>
                     {selectedTaskEntries.length ? selectedTaskEntries.map(({ task, index, id }) => (
-                      <label key={id} className={styles.routineItem}>
+                      <label key={id} className={`${styles.routineItem} ${completions[id] ? styles.routineItemComplete : ""}`}>
                         <span className={styles.routineIcon}><Icon name={taskIcon(task)} size={24} /></span>
                         <span className={completions[id] ? styles.routineLabelDone : ""}>{taskText(task)}{task.favorite && <small className={styles.taskFavoriteMark}>Saved</small>}</span>
                         <input type="checkbox" checked={Boolean(completions[id])} onChange={() => toggleTask(selectedBlock, task, index)} />
