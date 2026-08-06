@@ -1,11 +1,13 @@
-GRACE BEFORE HUSTLE V7.5.2
-INTERACTION & AUTOSAVE POLISH
+GRACE BEFORE HUSTLE V8.0.0
+GRACE AI CORE & WORKSPACE FOUNDATION
 
 1. Extract this ZIP.
-2. Double-click INSTALL-INTO-GITHUB-V7.5.2.bat.
+2. Double-click INSTALL-INTO-GITHUB-V8.0.0.bat.
 3. Open GitHub Desktop.
-4. Commit: Grace Before Hustle V7.5.2 interaction and autosave polish
+4. Commit: Grace Before Hustle V8.0.0 Grace AI core
 5. Push origin.
 6. Wait for Vercel to show Ready.
+7. Open Grace AI and test all four workspace modes.
 
 Your .git folder, .env.local, node_modules, and .next are preserved.
+Your real OPENAI_API_KEY is never copied or committed.

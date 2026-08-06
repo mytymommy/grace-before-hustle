@@ -1940,3 +1940,349 @@ body {
     padding-top: 26px;
   }
 }
+
+/* Grace Before Hustle V8 — Grace AI Core & Workspace Foundation */
+.graceAiV8Page { width: min(1480px, 100%); }
+.graceAiV8Heading { margin-bottom: 24px; }
+.aiWorkspaceSwitcher {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.aiWorkspaceSwitcher > button {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 3px 10px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--heading);
+  text-align: left;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--theme-text) 4%, transparent);
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+.aiWorkspaceSwitcher > button:hover { transform: translateY(-2px); border-color: var(--gold); }
+.aiWorkspaceSwitcher > button.active {
+  border-color: color-mix(in srgb, var(--gold) 75%, transparent);
+  background: color-mix(in srgb, var(--gold) 10%, var(--surface) 90%);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--gold) 13%, transparent);
+}
+.aiWorkspaceSwitcher > button > span {
+  grid-row: 1 / 3;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper-soft);
+  color: var(--gold-deep);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+}
+.aiWorkspaceSwitcher strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--serif); font-size: 1rem; font-weight: 600; }
+.aiWorkspaceSwitcher small { min-width: 0; overflow: hidden; color: var(--muted); font-size: .68rem; line-height: 1.35; }
+
+.graceAiV8Toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+.graceAiV8Toolbar button,
+.graceAiV8Toolbar a {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--heading);
+  font-size: .72rem;
+  font-weight: 800;
+}
+.graceAiV8Toolbar a { display: inline-flex; align-items: center; margin-left: auto; color: var(--gold-deep); }
+.aiToast {
+  position: fixed;
+  right: 24px;
+  bottom: 92px;
+  z-index: 80;
+  padding: 12px 15px;
+  border: 1px solid var(--soft-line);
+  border-radius: 14px;
+  background: var(--dark-panel);
+  color: var(--on-dark);
+  box-shadow: var(--shadow);
+  font-size: .76rem;
+  font-weight: 800;
+}
+
+.graceAiV8Grid {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+.aiConversationRail,
+.aiMemoryRail,
+.aiV8ChatCard {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.aiConversationRail,
+.aiMemoryRail { position: sticky; top: 92px; max-height: calc(100vh - 112px); overflow: auto; padding: 18px; }
+.aiConversationRail .moduleCardHeader,
+.aiMemoryRail .moduleCardHeader { margin-bottom: 12px; }
+.aiConversationRail .moduleCardHeader h2,
+.aiMemoryRail .moduleCardHeader h2 { font-size: 1.25rem; }
+.aiIconButton {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--soft-line);
+  border-radius: 50%;
+  background: var(--paper-soft);
+  color: var(--gold-deep);
+  font-size: 1.15rem;
+}
+.aiConversationList { display: grid; gap: 7px; }
+.aiConversationList article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--paper-soft);
+  overflow: hidden;
+}
+.aiConversationList article.active { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--surface) 91%); }
+.aiConversationOpen {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--heading);
+  text-align: left;
+}
+.aiConversationOpen > span { color: var(--gold-deep); font-family: var(--serif); font-size: 1rem; }
+.aiConversationOpen div { min-width: 0; }
+.aiConversationOpen strong,
+.aiConversationOpen small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aiConversationOpen strong { font-size: .75rem; }
+.aiConversationOpen small { margin-top: 3px; color: var(--muted); font-size: .61rem; }
+.aiConversationDelete { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.aiConversationDelete:hover { background: color-mix(in srgb, #a55e58 10%, transparent); color: #a55e58; }
+.aiClearHistory { width: 100%; margin-top: 14px; }
+.aiLocalOnlyNote,
+.aiPrivacyNote { margin: 10px 2px 0; color: var(--muted); font-size: .64rem; line-height: 1.55; }
+
+.aiV8ChatCard { min-height: 720px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; overflow: hidden; }
+.aiChatHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-soft) 72%, var(--surface) 28%);
+}
+.aiChatHeader > div { min-width: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; }
+.aiChatHeader > div > span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--dark-panel); color: var(--gold); font-family: var(--serif); }
+.aiChatHeader p { margin: 0 0 2px; color: var(--gold-deep); font-size: .63rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.aiChatHeader input { height: 30px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--heading); font-family: var(--serif); font-size: 1.08rem; font-weight: 600; }
+.aiChatHeader input:focus { box-shadow: none; border-bottom: 1px solid var(--gold); }
+.aiChatHeader > button { padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .66rem; font-weight: 800; }
+.aiV8ChatWindow { max-height: 650px; min-height: 410px; }
+.aiV8ChatCard .message { position: relative; width: min(86%, 760px); }
+.messageActions { display: flex; gap: 6px; margin-top: 10px; }
+.messageActions button { padding: 5px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .61rem; font-weight: 800; }
+.aiPromptChips {
+  display: flex;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.aiPromptChips button {
+  flex: 0 0 auto;
+  max-width: 310px;
+  padding: 9px 12px;
+  border: 1px solid var(--soft-line);
+  border-radius: 999px;
+  background: var(--paper-soft);
+  color: var(--heading);
+  font-size: .68rem;
+  white-space: nowrap;
+}
+.aiV8Composer textarea { min-height: 86px; }
+
+.aiMemoryRail { display: grid; gap: 16px; }
+.aiMemoryRail > section { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.aiMemoryRail > section:last-child { padding-bottom: 0; border-bottom: 0; }
+.aiContextToggle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-soft);
+}
+.aiContextToggle input { width: auto; margin-top: 3px; }
+.aiContextToggle strong,
+.aiContextToggle small { display: block; }
+.aiContextToggle strong { color: var(--heading); font-size: .76rem; }
+.aiContextToggle small { margin-top: 4px; color: var(--muted); font-size: .64rem; line-height: 1.4; }
+.aiContextChips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.aiContextChips span { padding: 6px 8px; border: 1px solid var(--soft-line); border-radius: 999px; background: var(--surface); color: var(--olive); font-size: .61rem; font-weight: 800; }
+.aiContextChips p { margin: 0; color: var(--muted); font-size: .7rem; }
+.aiMemoryComposer { display: grid; gap: 8px; }
+.aiMemoryComposer textarea { min-height: 76px; padding: 11px; font-size: .72rem; }
+.aiMemoryComposer .button { width: 100%; min-height: 38px; }
+.aiMemoryList,
+.aiSavedList { display: grid; gap: 7px; margin-top: 10px; }
+.aiMemoryList article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px;
+  gap: 7px;
+  align-items: start;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-soft);
+}
+.aiMemoryList p { margin: 0; color: var(--heading); font-size: .68rem; line-height: 1.5; }
+.aiMemoryList button { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.aiSavedList article { padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-soft); }
+.aiSavedList strong,
+.aiSavedList small { display: block; }
+.aiSavedList strong { color: var(--heading); font-size: .7rem; line-height: 1.35; }
+.aiSavedList small { margin-top: 4px; color: var(--muted); font-size: .6rem; }
+.aiSavedList article > div { display: flex; gap: 6px; margin-top: 8px; }
+.aiSavedList button { padding: 5px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .59rem; font-weight: 800; }
+.aiEmptyCopy { margin: 0; color: var(--muted); font-size: .68rem; line-height: 1.5; }
+
+.workspaceFoundationPage,
+.workspacesHubPage { width: min(1240px, 100%); }
+.workspaceFoundationHeading { align-items: center; }
+.workspaceStatusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--soft-line);
+  border-radius: 999px;
+  background: var(--paper-soft);
+  color: var(--olive);
+  font-size: .7rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.workspaceStatusPill i { width: 8px; height: 8px; border-radius: 50%; background: var(--olive); }
+.workspaceHeroCard,
+.workspacePrincipleCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 22px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--soft-line);
+  border-radius: 28px;
+  background: linear-gradient(145deg, var(--surface), var(--paper-soft));
+  box-shadow: var(--shadow);
+}
+.workspaceHeroCard h2,
+.workspacePrincipleCard h2 { margin: 0 0 10px; color: var(--heading); font-family: var(--serif); font-size: clamp(1.5rem, 3vw, 2.4rem); font-weight: 500; line-height: 1.15; }
+.workspaceHeroCard p,
+.workspacePrincipleCard p { margin: 0; color: var(--muted); line-height: 1.65; }
+.workspaceHeroActions { display: grid; gap: 9px; min-width: 210px; }
+.workspaceHeroActions .button,
+.workspaceHeroActions .secondaryButton { width: 100%; text-align: center; }
+.workspaceFeatureGrid,
+.workspacesHubGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+.workspaceFeatureCard,
+.workspacesHubGrid > article {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--theme-text) 5%, transparent);
+}
+.workspaceFeatureCard { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; }
+.workspaceFeatureCard > span,
+.workspaceLargeIcon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--dark-panel); color: var(--gold); font-family: var(--serif); font-weight: 800; }
+.workspaceFeatureCard h2,
+.workspacesHubGrid h2 { margin: 0 0 7px; color: var(--heading); font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
+.workspaceFeatureCard p,
+.workspacesHubGrid p { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
+.workspaceFeatureCard small { grid-column: 2; color: var(--gold-deep); font-size: .62rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.workspacePrincipleCard { grid-template-columns: 1fr; }
+.workspacePrincipleCard a { margin-top: 4px; color: var(--gold-deep); font-weight: 900; }
+.workspacesHubGrid > article { display: grid; align-content: start; }
+.workspacesHubGrid .workspaceLargeIcon { margin-bottom: 16px; }
+.workspacesHubGrid > article > div { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+
+@media (max-width: 1220px) {
+  .graceAiV8Grid { grid-template-columns: 250px minmax(0, 1fr); }
+  .aiMemoryRail { position: static; max-height: none; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .aiMemoryRail > section { padding: 0 14px 0 0; border-right: 1px solid var(--line); border-bottom: 0; }
+  .aiMemoryRail > section:last-child { padding-right: 0; border-right: 0; }
+}
+
+@media (max-width: 900px) {
+  .aiWorkspaceSwitcher { display: flex; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+  .aiWorkspaceSwitcher > button { flex: 0 0 min(280px, 78vw); scroll-snap-align: start; }
+  .graceAiV8Toolbar a { margin-left: 0; }
+  .graceAiV8Grid { grid-template-columns: minmax(0, 1fr); }
+  .aiConversationRail,
+  .aiMemoryRail { display: none; position: static; max-height: none; }
+  .graceAiV8Grid.historyOpen .aiConversationRail { display: block; }
+  .graceAiV8Grid.memoryOpen .aiMemoryRail { display: grid; grid-template-columns: 1fr; }
+  .aiMemoryRail > section { padding: 0 0 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .aiV8ChatCard { min-height: 640px; }
+  .workspaceHeroCard { grid-template-columns: 1fr; }
+  .workspaceHeroActions { min-width: 0; }
+}
+
+@media (max-width: 640px) {
+  .graceAiV8Page { padding-inline: 14px; }
+  .graceAiV8Heading { align-items: flex-start; }
+  .graceAiV8Toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .graceAiV8Toolbar button,
+  .graceAiV8Toolbar a { width: 100%; justify-content: center; text-align: center; }
+  .aiToast { right: 14px; left: 14px; bottom: 86px; text-align: center; }
+  .aiV8ChatCard { border-radius: 20px; }
+  .aiChatHeader { align-items: flex-start; }
+  .aiChatHeader > button { display: none; }
+  .aiV8ChatWindow { min-height: 360px; padding: 16px; }
+  .aiV8ChatCard .message { width: 94%; }
+  .aiPromptChips { padding-inline: 14px; }
+  .aiV8Composer { padding: 14px; }
+  .aiV8Composer > div { align-items: stretch; }
+  .workspaceFeatureGrid,
+  .workspacesHubGrid { grid-template-columns: 1fr; }
+  .workspaceHeroCard,
+  .workspacePrincipleCard { padding: 22px; border-radius: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiWorkspaceSwitcher > button { transition: none; }
+}

@@ -20,6 +20,7 @@ export default function BrandHeader() {
       ["/routines", "Routines"],
       ...optional.map((module) => [module.href, module.label]),
       ["/grace-ai", "Grace AI"],
+      ["/workspaces", "Workspaces"],
       ["/settings", "My Life Builder"],
     ];
   }, [modules]);

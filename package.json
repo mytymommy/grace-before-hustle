@@ -1,6 +1,6 @@
 {
   "name": "grace-before-hustle",
-  "version": "7.5.2",
+  "version": "8.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",

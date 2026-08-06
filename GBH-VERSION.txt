@@ -1,5 +1,5 @@
 Grace Before Hustle
-Version: 7.5.2
-Release: Interaction & Autosave Polish
+Version: 8.0.0
+Release: Grace AI Core & Workspace Foundation
 
-This release adds routine-tab scroll cues, active-tab centering, keyboard navigation, completion animations, routine completion celebration, and equal-height dashboard cards.
+This release adds streaming Grace AI conversations, user-approved memory and context, separate AI workspaces, local conversation history, saved responses, and workspace foundation pages.

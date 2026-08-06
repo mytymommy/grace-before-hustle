@@ -62,7 +62,8 @@ function buildSearchIndex(template, lifeModules) {
     { id: "faith-journal", title: "Daily Bible Journal", detail: "Reflect, pray, apply, and save today’s study", href: "/faith?tab=journal", icon: "edit" },
     { id: "faith-mapping", title: "Verse Mapping", detail: "Keywords, context, translations, cross-references, and application", href: "/faith?tab=mapping", icon: "map" },
     { id: "routines", title: "Routine Builder", detail: "Morning, afternoon, evening, and custom routines", href: "/routines", icon: "calendar" },
-    { id: "grace-ai", title: "Grace AI", detail: "Faith-first planning and creative help", href: "/grace-ai", icon: "sparkles" },
+    { id: "grace-ai", title: "Grace AI", detail: "One shared assistant across every workspace", href: "/grace-ai", icon: "sparkles" },
+    { id: "workspaces", title: "Workspaces", detail: "Life OS, Creator Studio, Property HQ, and Grace Voice", href: "/workspaces", icon: "folder" },
     { id: "settings", title: "My Life Builder", detail: "Choose modules, colors, fonts, daily flow, and preferences", href: "/settings", icon: "palette" },
     { id: "grace-list", title: "Daily Grace List", detail: "Your full schedule and Later List", href: "/daily-grace-list", icon: "check" },
     ...visibleLifestyleModules(lifeModules).map((module) => ({
@@ -306,11 +307,13 @@ export default function DashboardHome() {
     { label: "Faith HQ", icon: "cross", href: "/faith" },
     { label: "Routines", icon: "calendar", href: "/routines" },
     { label: "Grace AI", icon: "sparkles", href: "/grace-ai" },
+    { label: "Workspaces", icon: "folder", href: "/workspaces" },
     ...lifestyleModules.map((module) => ({ label: module.label, icon: module.icon, href: module.href })),
     { label: "My Life Builder", icon: "palette", href: "/settings" },
   ], [lifestyleModules]);
   const quickActions = useMemo(() => [
     { title: "Faith HQ", subtitle: "Daily Scripture, journal & verse mapping", icon: "cross", href: "/faith" },
+    { title: "Grace Workspaces", subtitle: "Life OS, Creator Studio, Property HQ & Voice", icon: "folder", href: "/workspaces" },
     ...lifestyleModules.map((module) => ({ title: module.label, subtitle: module.description, icon: module.icon, href: module.href })),
   ], [lifestyleModules]);
   const visibleFocusItems = useMemo(() => focusItems.filter((item) => item.title === "Faith" || lifestyleModules.some((module) => module.href === item.href)), [lifestyleModules]);
@@ -508,7 +511,7 @@ export default function DashboardHome() {
   const profileInitial = profile.preferredName?.trim()?.[0]?.toUpperCase() || "G";
 
   return (
-    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="7.5.2">
+    <div className={styles.appShell} data-gbh-shell="7.5" data-gbh-version="8.0.0">
       <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}>
         <div className={styles.brandBlock}>
           <Image src="/grace-mark.png" width={92} height={92} alt="" className={styles.brandMark} priority />
